@@ -65,22 +65,25 @@ async function openApp(page, opts = {}) {
       if (!html.includes(find)) throw new Error(`openApp edit: ${find} not in page`);
       html = html.split(find).join(replace);
     }
-    html = html.replace(/window\.location\.href = /g, "window.__sent.nav.push(");
-    html = html.replace(/(window\.__sent\.nav\.push\(`[^`]*`)/g, "$1)");
+    html = html.replace(/window\.location\.href = ([^;]+);/g, "window.__sent.nav.push($1);");
     await route.fulfill({ response: res, body: html });
   });
   await page.goto("index.html");
 }
 
+/** The catalog card whose item name is exactly `name`. */
+function card(page, name) {
+  return page.locator(".item-card", { has: page.locator(".item-name", { hasText: new RegExp(`^${name}$`) }) });
+}
+
 /** Pick a colour on a card and press Add. */
 async function addItem(page, itemName, colorName) {
   await page.getByRole("button", { name: `${colorName} ${itemName}`, exact: true }).click();
-  const card = page.locator(".item-card", { hasText: itemName });
-  await card.getByRole("button", { name: "Add to Print List" }).click();
+  await card(page, itemName).getByRole("button", { name: "Add to Print List" }).click();
 }
 
 function cartRows(page) {
   return page.locator("#cart .cart-row");
 }
 
-module.exports = { test, openApp, addItem, cartRows, expect };
+module.exports = { test, openApp, card, addItem, cartRows, expect };

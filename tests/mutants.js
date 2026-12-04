@@ -21,8 +21,7 @@ module.exports = [
   { id: "grid-focus-key-unescaped", find: "${CSS.escape(focusKey)}", replace: "${focusKey}" },
   { id: "grid-focus-not-restored", find: "if (target) target.focus({ preventScroll: true });", replace: "" },
   { id: "grid-focus-disabled-btn", find: "const target = el && !el.disabled ? el", replace: "const target = el ? el" },
-  { id: "grid-focus-first-swatch", find: 'card.querySelector(".swatch-btn.selected") || card.querySelector(".swatch-btn")', replace: 'card.querySelector(".swatch-btn.selected")',
-    equivalent: true, note: "the first-swatch fallback is unreachable: a disabled Add with no colour picked can never hold focus (P3-1)" },
+  { id: "grid-focus-no-fallback", find: 'el && !el.disabled ? el : card && card.querySelector(".swatch-btn.selected");', replace: 'el && !el.disabled ? el : null;' },
 
   // render: print list
   { id: "cart-sent-flag-kept", find: "if (cart.length === 0) orderWasSent = false;", replace: "" },
@@ -47,7 +46,7 @@ module.exports = [
   { id: "text-colour", find: "`• ${e.item.name} (${e.color.name})`", replace: "`• ${e.item.name}`" },
 
   // ui: toast
-  { id: "toast-no-clear", find: "clearTimeout(showToast._t);", replace: "" },
+  { id: "toast-no-clear", find: "clearTimeout(toastTimer);", replace: "" },
   { id: "toast-fixed-time", find: 'toastEl.classList.remove("show"), duration);', replace: 'toastEl.classList.remove("show"), 2200);' },
   { id: "toast-never-hides", find: 'toastEl.classList.remove("show"), duration);', replace: 'toastEl.classList.remove("show"), 1e9);' },
 
@@ -57,13 +56,13 @@ module.exports = [
   { id: "send-abort-falls-through", find: 'if (err.name === "AbortError" || err.name === "InvalidStateError") return;', replace: 'if (err.name === "InvalidStateError") return;' },
   { id: "send-busy-falls-through", find: 'if (err.name === "AbortError" || err.name === "InvalidStateError") return;', replace: 'if (err.name === "AbortError") return;' },
   { id: "send-share-no-return", find: 'orderSent("Order sent! 🎉");\n        return;', replace: 'orderSent("Order sent! 🎉");' },
-  { id: "send-share-no-title", find: 'title: "3D Print Order", ', replace: "" },
+  { id: "send-share-no-title", find: "title: ORDER_TITLE, ", replace: "" },
   { id: "send-share-not-sent", find: 'orderSent("Order sent! 🎉");', replace: 'showToast("Order sent! 🎉");' },
-  { id: "send-sms-not-sent", find: "if (MIMI.phone){\n      orderSent();", replace: "if (MIMI.phone){" },
-  { id: "send-email-first", find: "if (MIMI.phone){", replace: "if (MIMI.phone && !MIMI.email){" },
+  { id: "send-link-not-sent", find: "if (link){\n      orderSent();", replace: "if (link){" },
+  { id: "send-email-first", find: "const link = MIMI.phone ?", replace: "const link = MIMI.phone && !MIMI.email ?" },
+  { id: "send-email-ignored", find: ": MIMI.email ? `mailto:", replace: ": false ? `mailto:" },
   { id: "send-sms-unencoded", find: "?&body=${encodeURIComponent(text)}", replace: "?&body=${text}" },
-  { id: "send-mail-subject", find: 'subject=${encodeURIComponent("3D Print Order")}', replace: "subject=Order" },
-  { id: "send-mail-not-sent", find: "if (MIMI.email){\n      orderSent();", replace: "if (MIMI.email){" },
+  { id: "send-mail-subject", find: "subject=${encodeURIComponent(ORDER_TITLE)}", replace: "subject=Order" },
   { id: "send-clip-not-sent", find: 'orderSent("Copied! Paste it into a text or email to " + MIMI.name + ".", 3500);', replace: 'showToast("Copied! Paste it into a text or email to " + MIMI.name + ".", 3500);' },
   { id: "send-fail-as-sent", find: "showToast(\"Couldn't share automatically", replace: "orderSent(\"Couldn't share automatically" },
   { id: "send-flag-unset", find: "orderWasSent = true;", replace: "" },

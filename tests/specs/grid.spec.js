@@ -1,11 +1,9 @@
 // The render, state and ui areas: catalog cards, colour picks, the Add button's "Added!" moment, the
 // print list and the toast's timing. Phase 3 coverage tests (docs/overhaul-state.md).
-const { test, openApp, addItem, cartRows, expect } = require("./helpers");
+const { test, openApp, card, addItem, cartRows, expect } = require("./helpers");
 
 const ITEMS = ["Dragon", "T-Rex", "Race Car", "Castle", "Robot", "Unicorn", "Rocket Ship", "Shark",
   "Mini Guitar", "Long-Neck Dino", "Octopus", "Chess Piece"];
-
-const card = (page, name) => page.locator(".item-card", { has: page.locator(".item-name", { hasText: new RegExp(`^${name}$`) }) });
 
 test("the catalog shows every item, in order, with all twelve colours and nothing picked", async ({ page }) => {
   await openApp(page);

@@ -10,7 +10,6 @@
     --pink:#ff5da2;
     --purple:#7c5cff;
     --blue:#3aa0ff;
-    --yellow:#ffc73a;
     --green:#3ad685;
     --bg:#fdf6ff;
     --ink:#2b2140;
@@ -74,7 +73,6 @@
     box-shadow:var(--shadow);
     border:3px solid transparent;
     padding:14px;
-    transition:border-color .15s ease;
   }
   .item-top{
     display:flex;
@@ -303,6 +301,7 @@
 <script>
   // ---- Config: edit these to customize the app ----
   const MIMI = { name: "Mimi", phone: "", email: "" };
+  const ORDER_TITLE = "3D Print Order"; // share-sheet title and email subject
 
   const CATALOG = [
     { id: "dragon",    emoji: "🐉", name: "Dragon",        blurb: "fierce & fiery" },
@@ -421,9 +420,9 @@
     if (focusKey){
       const el = gridEl.querySelector(`[data-focus-key="${CSS.escape(focusKey)}"]`);
       const card = el && el.closest(".item-card");
-      // A disabled button can't hold focus: fall back to the card's picked (or first) swatch
-      const target = el && !el.disabled ? el
-        : card && (card.querySelector(".swatch-btn.selected") || card.querySelector(".swatch-btn"));
+      // A disabled button can't hold focus: fall back to the card's picked swatch. A disabled Add
+      // with nothing picked is never focused, so a picked swatch always exists here
+      const target = el && !el.disabled ? el : card && card.querySelector(".swatch-btn.selected");
       if (target) target.focus({ preventScroll: true });
     }
   }
@@ -479,11 +478,13 @@
     return text;
   }
 
+  let toastTimer = 0; // one timer for every toast, so a new one restarts the countdown
+
   function showToast(msg, duration = 2200){
     toastEl.textContent = msg;
     toastEl.classList.add("show");
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toastEl.classList.remove("show"), duration);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), duration);
   }
 
   let sending = false; // true while the share sheet is open, so a second tap can't start another send
@@ -503,7 +504,7 @@
 
     if (navigator.share){
       try {
-        await navigator.share({ title: "3D Print Order", text });
+        await navigator.share({ title: ORDER_TITLE, text });
         orderSent("Order sent! 🎉");
         return;
       } catch (err) {
@@ -514,15 +515,13 @@
       }
     }
 
-    if (MIMI.phone){
+    // No share sheet: open a text to Mimi, else an email
+    const link = MIMI.phone ? `sms:${MIMI.phone}?&body=${encodeURIComponent(text)}`
+      : MIMI.email ? `mailto:${MIMI.email}?subject=${encodeURIComponent(ORDER_TITLE)}&body=${encodeURIComponent(text)}`
+      : "";
+    if (link){
       orderSent();
-      window.location.href = `sms:${MIMI.phone}?&body=${encodeURIComponent(text)}`;
-      return;
-    }
-
-    if (MIMI.email){
-      orderSent();
-      window.location.href = `mailto:${MIMI.email}?subject=${encodeURIComponent("3D Print Order")}&body=${encodeURIComponent(text)}`;
+      window.location.href = link;
       return;
     }
 

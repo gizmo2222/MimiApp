@@ -11,7 +11,7 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
 | 2 | Bug hunt | done | overhaul/phase-2 |
 | 3 | Tests | done | overhaul/phase-3 |
 | 4 | Security | done | overhaul/phase-4 |
-| 5 | Clean-up | todo | |
+| 5 | Clean-up | done | overhaul/phase-5 |
 | 6 | UI | todo | |
 | 7 | Simulation or game balance | todo (does not apply: skip) | |
 | 8 | Research | todo (not run in the overhaul: skip) | |
@@ -42,8 +42,8 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
   runs should point these at a scratch copy (port 8766 was used in phase 2 to run the suite on pre-fix code).
 - Coverage (phase 3): `& .\tests\Run-Tests.ps1 -Quiet -Coverage` records Chromium JS coverage in every test
   (`helpers.js` fixture, `MIMI_COVERAGE=1`) and `tests\coverage-report.js` prints line coverage of the inline
-  script plus every line no test ran; `-MinCoverage 95` makes it a gate. Now 99.5% (188/189), 33 tests.
-- Mutation (phase 3): `& .\tests\Run-Mutation.ps1 -Workers 4` applies each of the 59 hand-written mutants in
+  script plus every line no test ran; `-MinCoverage 95` makes it a gate. Now 100% (189/189), 34 tests (phase 5).
+- Mutation (phase 3): `& .\tests\Run-Mutation.ps1 -Workers 4` applies each of the 60 hand-written mutants in
   `tests\mutants.js` to a scratch copy of `index.html` (default `$env:TEMP\mimi-mutants`, a free port), runs
   the suite with `-x --retries=1`, and writes `tests\test-results\mutation.txt`; `-WhatIf` only checks every
   mutant still applies exactly once. Add a mutant with each new behaviour. A full run takes 45-80 min here.
@@ -75,6 +75,9 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
   the scratch copy; the mutation runner now picks a free port and retries a failing test once (load flakes).
 - Phase 4: findings checked by one Opus skeptic; it declined the DOM/textContent rewrite of P4-1 (config only,
   low-value), so only its real edge, a quote in an id (P4-8), was fixed, with `CSS.escape`. No meta CSP (P4-4).
+- Phase 5: done in this session, no workers: the script is ~250 lines and every change is a few lines. Mutation was run
+  on the changed and focus mutants only (see the phase log), not the full 45-80 min run; phase 6 should run the full one.
+- Phase 5: P5-11 (patch one card instead of rebuilding the grid) deferred as risky-surface rather than rewritten.
 - Phase 4: Pages cannot send security headers and that is deploy config, so framing (P4-9) was declined, not
   worked around with a frame-buster.
 - Phase 3: P3-1 (unreachable focus fallback) left in place and its mutant marked equivalent; removing code
@@ -90,8 +93,8 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
   the Add button's 700 ms timeout re-renders the whole grid, which may drop focus for keyboard users.
 
 - Phase 4/5: after any change to `index.html`, run `& .\tests\Run-Mutation.ps1 -WhatIf`; a mutant whose
-  `find` text no longer matches must be updated in `tests\mutants.js`. Phase 5 can drop P3-1's dead
-  fallback (then delete the `grid-focus-first-swatch` mutant).
+  `find` text no longer matches must be updated in `tests\mutants.js`. (Phase 5 dropped P3-1's dead
+  fallback; its equivalent mutant is gone, so every mutant must now be killed.)
 - Phase 6 (copy): the toast wording "copy the list" (P2-7) and "Order sent!" (P2-12) overclaim; the toast has
   no `role="status"`/`aria-live`; check the focus outline on `#cartEmpty` now that it can take focus.
 
@@ -117,6 +120,13 @@ killed; the first pass left 2 survivors, now killed by new tests, and 1 is equiv
 `Run-Tests.ps1`, P4-8 `CSS.escape` in the focus lookup, test seen failing on the pre-fix copy, mutant 60 killed),
 2 refuted (the note never reaches HTML; nothing private in the repo or history), 4 declined. npm audit: 0. 34 tests.
 
+### Phase 5 - Clean-up (done)
+11 findings, worked in this session (one small file, no workers): 8 fixed (P5-1..8: P3-1's dead fallback, an unused
+CSS variable, an inert transition, the duplicated title and sms/mailto branches, the toast timer, one exact `card()`
+test helper, an unused npm script), 2 declined, 1 deferred (P5-11, grid rebuilt per pick). Deps current, audit 0.
+Suite 34/34, line coverage 100%; targeted mutation run on the 12 changed and focus mutants: 12/12 killed.
+Phase 6 (UI) should run the full mutation set once before and after its changes.
+
 ## Deploy steps
 
-None for phase 3 (tests and docs only). Phase 4's P4-8 is in `index.html` and goes live with the merge to `main`. Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).
+None for phase 3 (tests and docs only). Phase 5's clean-up is in `index.html` and goes live with the merge; no behaviour change. Phase 4's P4-8 is in `index.html` and goes live with the merge to `main`. Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).

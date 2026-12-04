@@ -1,5 +1,5 @@
 // Regression tests for render and state findings (docs/overhaul-findings.md).
-const { test, openApp, addItem, cartRows, expect } = require("./helpers");
+const { test, openApp, card, addItem, cartRows, expect } = require("./helpers");
 
 test("P2-1: a double-tap on a print-list ✕ removes only that item", async ({ page }) => {
   await openApp(page);
@@ -28,15 +28,14 @@ test("P2-2: a colour picked on the same card right after Add is kept", async ({ 
   await page.getByRole("button", { name: "Blue Dragon", exact: true }).click();
   await page.waitForTimeout(900);
   await expect(page.getByRole("button", { name: "Blue Dragon", exact: true })).toHaveAttribute("aria-pressed", "true");
-  const card = page.locator(".item-card", { hasText: "Dragon" }).first();
-  await expect(card.getByRole("button", { name: /Add to Print List/ })).toBeEnabled();
+  await expect(card(page, "Dragon").getByRole("button", { name: /Add to Print List/ })).toBeEnabled();
 });
 
 test("P2-3: picking on another card right after Add does not re-open Add for a duplicate", async ({ page }) => {
   await openApp(page);
   await addItem(page, "Dragon", "Red");
   await page.getByRole("button", { name: "Blue Shark", exact: true }).click();
-  const dragon = page.locator(".item-card", { hasText: "Dragon" }).first();
+  const dragon = card(page, "Dragon");
   // Checked at once, not retried: the 700 ms reset would hide the bug
   expect(await dragon.locator(".item-add-btn").isDisabled()).toBe(true);
   expect(await dragon.locator(".item-add-btn").textContent()).toContain("Added!");
@@ -59,7 +58,7 @@ test("P2-4: keyboard focus stays on the swatch after picking it", async ({ page 
 test("P2-4: focus stays on the card after Add resets", async ({ page }) => {
   await openApp(page);
   await page.getByRole("button", { name: "Red Dragon", exact: true }).click();
-  const dragon = page.locator(".item-card", { hasText: "Dragon" }).first();
+  const dragon = card(page, "Dragon");
   await dragon.locator(".item-add-btn").focus();
   await page.keyboard.press("Enter");
   await page.waitForTimeout(900);
