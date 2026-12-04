@@ -20,11 +20,12 @@ after editing `index.html`). Everything lives in one file, so the Area column is
 | config | index.html | `CATALOG` | 307-320 | Printable items: id, emoji, name, blurb |
 | config | index.html | `COLORS` | 322-335 | Filament colours: id, name, hex |
 | state | index.html | `cart` | 338-347 | In-memory cart, per-card colour pick, cached DOM elements |
-| render | index.html | `renderGrid` | 349-407 | Builds every catalog card, swatches and add button; re-renders on each pick |
-| render | index.html | `renderCart` | 409-437 | Builds the print list, remove buttons, enables/disables Send |
-| order | index.html | `buildOrderText` | 439-447 | Plain-text order message, with the optional note |
-| ui | index.html | `showToast` | 449-454 | Shows a toast for a while; one timer shared by all toasts |
-| order | index.html | `sendOrder` | 456-489 | Share sheet, then SMS, then email, then clipboard, then a failure toast |
-| order | index.html | `orderSent` | 492-495 | Success toast and reveals "Start New Order" |
-| order | index.html | `startNewOrder` | 497-502 | Clears cart and note, scrolls to top |
-| boot | index.html | `sendBtn.addEventListener` | 504-508 | Wires the two bar buttons and does the first render |
+| render | index.html | `renderGrid` | 352-410 | Builds every catalog card, swatches and add button; re-renders on each pick |
+| render | index.html | `renderCart` | 406-434 | Builds the print list, remove buttons, enables/disables Send |
+| order | index.html | `buildOrderText` | 471-479 | Plain-text order message, with the optional note |
+| ui | index.html | `showToast` | 481-486 | Shows a toast for a while; one timer shared by all toasts |
+| order | index.html | `sendOrder` | 490-523 | Guard against a second tap while a send is in flight, then run `trySendOrder` |
+| order | index.html | `trySendOrder` | 500-533 | Share sheet, then SMS, then email, then clipboard, then a failure toast |
+| order | index.html | `orderSent` | 506-509 | Success toast and reveals "Start New Order" |
+| order | index.html | `startNewOrder` | 543-548 | Clears cart and note, scrolls to top |
+| boot | index.html | `sendBtn.addEventListener` | 552-556 | Wires the two bar buttons and does the first render |

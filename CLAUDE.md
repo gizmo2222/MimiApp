@@ -34,8 +34,17 @@ None. Edit `index.html`, commit, push to `main`; Pages updates in about a minute
 
 ## Test
 
-There is no automated test harness yet (see `docs/overhaul-state.md`, "Environment"). Manual check: open
-the page, pick a colour on two cards, add both, remove one, add a note, press Send, then Start New Order.
+Playwright browser tests live in `tests/` (dev-only `package.json`; the app itself stays dependency-free). The
+runner installs them on first use, serves the repo root on http://127.0.0.1:8765/ and runs every spec in Chromium:
+
+```powershell
+& .\tests\Run-Tests.ps1 -Quiet
+```
+
+Specs are in `tests/specs/`; `helpers.js` stubs `navigator.share` and `navigator.clipboard`, and sets `MIMI.phone` /
+`MIMI.email` by rewriting the served page, so every send path is testable. Set `$env:MIMI_APP_DIR` to serve another
+copy of the app (a scratch or mutated `index.html`). The manual check is still worth a look on a phone: pick a
+colour on two cards, add both, remove one, add a note, press Send, then Start New Order.
 
 ## Configure
 
