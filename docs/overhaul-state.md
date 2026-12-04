@@ -10,7 +10,7 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
 | 1 | Map | done | overhaul/phase-1 |
 | 2 | Bug hunt | done | overhaul/phase-2 |
 | 3 | Tests | done | overhaul/phase-3 |
-| 4 | Security | todo | |
+| 4 | Security | done | overhaul/phase-4 |
 | 5 | Clean-up | todo | |
 | 6 | UI | todo | |
 | 7 | Simulation or game balance | todo (does not apply: skip) | |
@@ -36,7 +36,8 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
 - Specs: `tests/specs/smoke.spec.js` (every send path), `render.spec.js`, `send.spec.js` (phase 2 regressions).
   `helpers.js` `openApp(page, {share, clipboard, phone, email})` stubs `navigator.share`/`clipboard`, records
   sends in `window.__sent` and rewrites the served page to set `MIMI.phone`/`MIMI.email` and capture
-  `location.href` navigations. Every area (render, order, state, ui) now has a harness; style has none beyond it.
+  `location.href` navigations; `edit: [[find, replace]]` rewrites any other text in the served page (e.g. a
+  CATALOG entry). `security.spec.js` holds the phase 4 regression. Every area (render, order, state, ui) now has a harness; style has none beyond it.
 - `$env:MIMI_APP_DIR` serves another copy of the app and `$env:MIMI_PORT` another port: phase 3's mutation
   runs should point these at a scratch copy (port 8766 was used in phase 2 to run the suite on pre-fix code).
 - Coverage (phase 3): `& .\tests\Run-Tests.ps1 -Quiet -Coverage` records Chromium JS coverage in every test
@@ -72,6 +73,10 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
   tool, since the code is an inline script; `mutate.js --dry-run` (`-WhatIf`) is its self-check.
 - Phase 3: `reuseExistingServer` set to false after another project's server on 8766 silently stood in for
   the scratch copy; the mutation runner now picks a free port and retries a failing test once (load flakes).
+- Phase 4: findings checked by one Opus skeptic; it declined the DOM/textContent rewrite of P4-1 (config only,
+  low-value), so only its real edge, a quote in an id (P4-8), was fixed, with `CSS.escape`. No meta CSP (P4-4).
+- Phase 4: Pages cannot send security headers and that is deploy config, so framing (P4-9) was declined, not
+  worked around with a frame-buster.
 - Phase 3: P3-1 (unreachable focus fallback) left in place and its mutant marked equivalent; removing code
   is phase 5's job.
 
@@ -107,6 +112,11 @@ Added a coverage switch to `Run-Tests.ps1` and `Run-Mutation.ps1` (59 mutants on
 tests (`grid.spec.js`, `order.spec.js`, 33 in all) took line coverage from 97.4% to 99.5%. Mutation: 58/59
 killed; the first pass left 2 survivors, now killed by new tests, and 1 is equivalent (P3-1). No app change.
 
+### Phase 4 - Security (done)
+9 findings, one Opus skeptic per pass: 3 fixed (P4-5 docs serve with `--bind 127.0.0.1`, P4-6 `npm ci` in
+`Run-Tests.ps1`, P4-8 `CSS.escape` in the focus lookup, test seen failing on the pre-fix copy, mutant 60 killed),
+2 refuted (the note never reaches HTML; nothing private in the repo or history), 4 declined. npm audit: 0. 34 tests.
+
 ## Deploy steps
 
-None for phase 3 (tests and docs only). Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).
+None for phase 3 (tests and docs only). Phase 4's P4-8 is in `index.html` and goes live with the merge to `main`. Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).

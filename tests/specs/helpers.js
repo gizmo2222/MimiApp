@@ -23,7 +23,8 @@ const test = base.test.extend({
 /**
  * @param {import('@playwright/test').Page} page
  * @param {{ share?: 'resolve'|'abort'|'busy'|'fail'|'pending'|'none', clipboard?: 'ok'|'fail'|'none',
- *           phone?: string, email?: string }} opts
+ *           phone?: string, email?: string, edit?: [string, string][] }} opts
+ * `edit` is a list of [find, replace] pairs applied to the served page, e.g. to change a CATALOG entry.
  */
 async function openApp(page, opts = {}) {
   const o = { share: "none", clipboard: "ok", phone: "", email: "", ...opts };
@@ -60,6 +61,10 @@ async function openApp(page, opts = {}) {
     let html = await res.text();
     html = html.replace(/const MIMI = \{[^}]*\};/,
       `const MIMI = { name: "Mimi", phone: ${JSON.stringify(o.phone)}, email: ${JSON.stringify(o.email)} };`);
+    for (const [find, replace] of o.edit || []) {
+      if (!html.includes(find)) throw new Error(`openApp edit: ${find} not in page`);
+      html = html.split(find).join(replace);
+    }
     html = html.replace(/window\.location\.href = /g, "window.__sent.nav.push(");
     html = html.replace(/(window\.__sent\.nav\.push\(`[^`]*`)/g, "$1)");
     await route.fulfill({ response: res, body: html });

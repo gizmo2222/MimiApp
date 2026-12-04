@@ -417,8 +417,9 @@
       gridEl.appendChild(card);
     });
 
+    // CSS.escape: a quote in a CATALOG or COLORS id would otherwise make the selector throw
     if (focusKey){
-      const el = gridEl.querySelector(`[data-focus-key="${focusKey}"]`);
+      const el = gridEl.querySelector(`[data-focus-key="${CSS.escape(focusKey)}"]`);
       const card = el && el.closest(".item-card");
       // A disabled button can't hold focus: fall back to the card's picked (or first) swatch
       const target = el && !el.disabled ? el

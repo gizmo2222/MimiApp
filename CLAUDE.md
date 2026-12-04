@@ -22,11 +22,13 @@ Start-Process .\index.html
 Or serve it on localhost (the share sheet and clipboard need a secure context, and localhost counts):
 
 ```powershell
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-then open http://localhost:8000/. On a desktop browser without `navigator.share` the order is copied to
-the clipboard; to see the share sheet, open the localhost or Pages URL on a phone.
+then open http://127.0.0.1:8000/. Keep the `--bind`: without it the server answers the whole LAN and serves
+every file in the folder, `.git` included (and plain http over the LAN is not a secure context, so the share
+sheet and clipboard would not work there anyway). On a desktop browser without `navigator.share` the order is copied to
+the clipboard; to see the share sheet, open the Pages URL on a phone.
 
 ## Build
 

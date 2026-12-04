@@ -18,6 +18,7 @@ module.exports = [
   { id: "grid-add-wrong-colour", find: "cart.push({ item, color: selectedColor });", replace: "cart.push({ item, color: COLORS[0] });" },
   { id: "grid-add-no-cart-render", find: "renderCart();\n        renderGrid();", replace: "renderGrid();" },
   { id: "grid-focus-key-lost", find: "active && gridEl.contains(active) ? active.dataset.focusKey : null", replace: "null" },
+  { id: "grid-focus-key-unescaped", find: "${CSS.escape(focusKey)}", replace: "${focusKey}" },
   { id: "grid-focus-not-restored", find: "if (target) target.focus({ preventScroll: true });", replace: "" },
   { id: "grid-focus-disabled-btn", find: "const target = el && !el.disabled ? el", replace: "const target = el ? el" },
   { id: "grid-focus-first-swatch", find: 'card.querySelector(".swatch-btn.selected") || card.querySelector(".swatch-btn")', replace: 'card.querySelector(".swatch-btn.selected")',

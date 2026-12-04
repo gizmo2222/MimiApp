@@ -41,8 +41,9 @@ $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
     if (-not (Test-Path (Join-Path $PSScriptRoot 'node_modules\@playwright\test'))) {
-        npm install --no-fund --no-audit | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'npm install failed' }
+        # ci installs exactly the locked tree and fails if package.json and the lockfile disagree
+        npm ci --no-fund --no-audit | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
         npx playwright install chromium | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'playwright install failed' }
     }
