@@ -1,0 +1,11 @@
+{
+  "name": "mimiapp-tests",
+  "private": true,
+  "description": "Dev-only browser tests for Mimi's 3D Print Shop. The app itself (../index.html) has no dependencies.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
