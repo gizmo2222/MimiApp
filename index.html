@@ -14,6 +14,11 @@
     --bg:#fdf6ff;
     --ink:#2b2140;
     --card:#ffffff;
+    --muted:#6e6488;          /* secondary text: 5.5:1 on white */
+    --btn-pink:#db2777;       /* button gradients: white text stays at 4.5:1 or more */
+    --btn-purple:#6d4aff;
+    --btn-green:#15803d;
+    --btn-blue:#1d72d8;
     --shadow: 0 6px 0 rgba(43,33,64,0.15);
   }
   *{box-sizing:border-box;}
@@ -31,6 +36,11 @@
     padding-bottom:calc(110px + env(safe-area-inset-bottom));
   }
   button{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; font-family:inherit; }
+  button:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; }
+  .empty-hint:focus-visible{ outline:2px dashed var(--purple); outline-offset:4px; }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ transition:none !important; }
+  }
   header{
     text-align:center;
     padding:calc(20px + env(safe-area-inset-top)) 16px 10px;
@@ -38,11 +48,13 @@
   header h1{
     margin:0;
     font-size:clamp(1.5rem, 6vw, 2rem);
+    font-weight:900;
+  }
+  .title-text{
     background:linear-gradient(90deg, var(--pink), var(--purple), var(--blue));
     -webkit-background-clip:text;
     background-clip:text;
     color:transparent;
-    font-weight:900;
   }
   header p{
     margin:6px 0 0;
@@ -90,12 +102,13 @@
   }
   .item-blurb{
     font-size:0.8rem;
-    color:#8a7fa3;
+    color:var(--muted);
     margin-top:1px;
   }
   .section-title{
+    display:block;
     margin:24px 0 4px;
-    font-size:1.15rem;
+    font-size:1.2rem;
     font-weight:900;
     color:var(--purple);
   }
@@ -107,6 +120,7 @@
   .swatch-btn{
     width:44px;
     height:44px;
+    border-radius:50%;
     border:none;
     background:none;
     display:flex;
@@ -120,7 +134,7 @@
     height:26px;
     border-radius:50%;
     border:2px solid white;
-    box-shadow:0 0 0 1.5px #e2d9f5;
+    box-shadow:0 0 0 1.5px #9a8fb5;
     transition:transform .1s ease, box-shadow .1s ease;
   }
   .swatch-btn.selected .dot{
@@ -132,7 +146,7 @@
     display:block;
     width:100%;
     margin-top:8px;
-    background:linear-gradient(90deg, var(--pink), var(--purple));
+    background:linear-gradient(90deg, var(--btn-pink), var(--btn-purple));
     color:white;
     border:none;
     border-radius:999px;
@@ -144,17 +158,19 @@
   }
   .item-add-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 #5a3fc0; }
   .item-add-btn:disabled{
-    background:#d8d0e8;
-    box-shadow:0 4px 0 #b6acce;
+    background:#ece6f5;
+    color:#6b5f85;
+    box-shadow:0 4px 0 #d3c9e6;
     cursor:not-allowed;
   }
   .item-add-btn.added{
-    background:linear-gradient(90deg, var(--green), var(--blue));
-    box-shadow:0 4px 0 #1f7a9c;
+    background:linear-gradient(90deg, var(--btn-green), var(--btn-blue));
+    color:white;
+    box-shadow:0 4px 0 #155e9c;
   }
   .empty-hint{
     text-align:center;
-    color:#a99bc7;
+    color:var(--muted);
     font-size:0.85rem;
     margin-top:10px;
   }
@@ -178,11 +194,11 @@
   .cart-swatch{
     width:20px; height:20px; border-radius:50%;
     border:2px solid white;
-    box-shadow:0 0 0 1.5px #e2d9f5;
+    box-shadow:0 0 0 1.5px #9a8fb5;
     flex-shrink:0;
   }
   .cart-text{ flex:1; font-weight:700; font-size:0.9rem; }
-  .cart-color-name{ font-weight:400; color:#8a7fa3; font-size:0.8rem; }
+  .cart-color-name{ font-weight:400; color:var(--muted); font-size:0.8rem; }
   .remove-btn{
     background:none;
     border:none;
@@ -216,7 +232,8 @@
     gap:10px;
   }
   .new-order-btn{
-    flex-shrink:0;
+    flex:0 1 auto;
+    line-height:1.15;
     background:white;
     color:var(--purple);
     border:3px solid var(--purple);
@@ -231,21 +248,23 @@
   .send-btn{
     width:100%;
     max-width:420px;
-    background:linear-gradient(90deg, var(--green), var(--blue));
+    line-height:1.15;
+    background:linear-gradient(90deg, var(--btn-green), var(--btn-blue));
     color:white;
     border:none;
     border-radius:999px;
     padding:16px;
     font-size:1.1rem;
     font-weight:900;
-    box-shadow:0 5px 0 #1f7a9c;
+    box-shadow:0 5px 0 #155e9c;
     cursor:pointer;
     min-height:52px;
   }
-  .send-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #1f7a9c; }
+  .send-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #155e9c; }
   .send-btn:disabled{
-    background:#d8d0e8;
-    box-shadow:0 5px 0 #b6acce;
+    background:#ece6f5;
+    color:#6b5f85;
+    box-shadow:0 5px 0 #d3c9e6;
     cursor:not-allowed;
   }
   .toast{
@@ -274,29 +293,29 @@
 <body>
 
 <header>
-  <h1>Mimi's 3D Print Shop 🖨️✨</h1>
+  <h1><span class="title-text">Mimi's 3D Print Shop</span> <span aria-hidden="true">🖨️✨</span></h1>
   <p>Pick a print, pick a color, send the order!</p>
 </header>
 
 <main>
-  <div class="section-title">1. Choose your prints</div>
+  <h2 class="section-title">1. Choose your prints</h2>
   <div id="grid" class="grid"></div>
 
-  <div class="section-title">2. Your print list</div>
+  <h2 class="section-title">2. Your print list</h2>
   <div id="cart" class="cart">
     <div class="empty-hint" id="cartEmpty" tabindex="-1">Nothing here yet — add something above!</div>
   </div>
 
-  <div class="section-title">3. Add a note (optional)</div>
+  <h2 class="section-title"><label for="note">3. Add a note (optional)</label></h2>
   <textarea id="note" placeholder="Anything Mimi should know? (e.g. 'need it by Saturday!')"></textarea>
 </main>
 
 <div class="send-bar">
   <button id="newOrderBtn" class="new-order-btn" type="button" hidden>Start New Order</button>
-  <button id="sendBtn" class="send-btn" disabled>Send Order to Mimi 🚀</button>
+  <button id="sendBtn" class="send-btn" type="button" disabled>Send Order to Mimi <span aria-hidden="true">🚀</span></button>
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script>
   // ---- Config: edit these to customize the app ----
@@ -364,7 +383,7 @@
       const top = document.createElement("div");
       top.className = "item-top";
       top.innerHTML = `
-        <span class="item-emoji">${item.emoji}</span>
+        <span class="item-emoji" aria-hidden="true">${item.emoji}</span>
         <div>
           <div class="item-name">${item.name}</div>
           <div class="item-blurb">${item.blurb}</div>
@@ -374,6 +393,8 @@
 
       const colorsRow = document.createElement("div");
       colorsRow.className = "item-colors";
+      colorsRow.setAttribute("role", "group");
+      colorsRow.setAttribute("aria-label", `Colors for ${item.name}`);
       COLORS.forEach(color => {
         const swatch = document.createElement("button");
         swatch.type = "button";
@@ -441,11 +462,12 @@
       const row = document.createElement("div");
       row.className = "cart-row";
       row.innerHTML = `
-        <span class="cart-emoji">${entry.item.emoji}</span>
-        <span class="cart-swatch" style="background:${entry.color.hex}"></span>
+        <span class="cart-emoji" aria-hidden="true">${entry.item.emoji}</span>
+        <span class="cart-swatch" aria-hidden="true" style="background:${entry.color.hex}"></span>
         <span class="cart-text">${entry.item.name} <span class="cart-color-name">— ${entry.color.name}</span></span>
       `;
       const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
       removeBtn.className = "remove-btn";
       removeBtn.textContent = "✕";
       removeBtn.setAttribute("aria-label", `Remove ${entry.item.name} (${entry.color.name})`);
@@ -505,7 +527,7 @@
     if (navigator.share){
       try {
         await navigator.share({ title: ORDER_TITLE, text });
-        orderSent("Order sent! 🎉");
+        orderSent("Order shared! 🎉");
         return;
       } catch (err) {
         // Closing the share sheet is a choice, not a failure: keep everything as it is.
@@ -529,7 +551,7 @@
       await navigator.clipboard.writeText(text);
       orderSent("Copied! Paste it into a text or email to " + MIMI.name + ".", 3500);
     } catch (err) {
-      showToast("Couldn't share automatically — copy the list and send it yourself!", 3500);
+      showToast("Couldn't send it from here. Show " + MIMI.name + " your print list instead!", 3500);
     }
   }
 
@@ -546,7 +568,8 @@
     renderCart();
     // The focused button is now hidden: move focus to the first card, where the new order starts
     gridEl.querySelector(".swatch-btn").focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
   }
 
   sendBtn.addEventListener("click", sendOrder);

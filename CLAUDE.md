@@ -54,6 +54,12 @@ Coverage and mutation (both for the inline script; neither touches `index.html`)
 & .\tests\Run-Mutation.ps1 -Workers 4
 ```
 
+Screenshots of every screen at phone, tablet and desktop widths, for a UI check (writes to `tests\test-results\screenshots` unless `-OutDir` says otherwise):
+
+```powershell
+& .\tests\Take-Screenshots.ps1
+```
+
 `-Coverage` prints the line coverage and every line no test ran. `Run-Mutation.ps1` applies each mutant in
 `tests/mutants.js` to a scratch copy, served on a free port, and expects the suite to fail on it; add a mutant there when you add
 behaviour. On a busy machine pass `-Workers 2` or `4` so page loads stay inside the 30 s test timeout.

@@ -32,7 +32,7 @@ test("share sheet path: success shows toast and Start New Order", async ({ page 
   await openApp(page, { share: "resolve" });
   await addItem(page, "Robot", "Silver");
   await page.locator("#sendBtn").click();
-  await expect(page.locator("#toast")).toContainText("Order sent!");
+  await expect(page.locator("#toast")).toContainText("Order shared!");
   await expect(page.getByRole("button", { name: "Start New Order" })).toBeVisible();
   expect(await page.evaluate(() => window.__sent.share.length)).toBe(1);
 });

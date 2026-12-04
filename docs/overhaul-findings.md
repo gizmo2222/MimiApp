@@ -40,3 +40,21 @@ needs-nick, risky-surface, off-limits, no-harness, too-large or low-value.
 | P5-9 | index.html:118-124,146-150,178-183,246-250 | Disabled-button styles (Add, Send) and the swatch-circle ring (card dot, print-list dot) are near-duplicates | declined | low-value: a shared selector would couple unrelated parts to save a few lines; phase 6 may restyle them anyway |
 | P5-10 | index.html:230 | `.new-order-btn[hidden]{display:none}` is redundant today: the class sets no `display`, so the UA rule already hides it | declined | low-value: it guards the hide if a `display` is ever added to the button |
 | P5-11 | index.html:351-428 | `renderGrid` rebuilds all twelve cards on every swatch pick and Add, which is why it needs the focus-key save and restore | deferred | risky-surface: updating one card in place would drop that code but rewrites the render path phase 2's fixes (P2-2..4, P4-8) and most specs rest on |
+| P6-1 | index.html:20-21,252 | Send button: white label on #3ad685 to #3aa0ff is 1.9:1 to 2.7:1 (needs 4.5:1) | fixed | |
+| P6-2 | index.html:18-19,149,167 | Add button: white on the pink-to-purple gradient is 2.9:1, and on the green "Added!" state under 2:1 | fixed | |
+| P6-3 | index.html:17,105,173,201 | Item blurbs, print-list colour names and the empty-list hint (#8a7fa3, #a99bc7) are 3.7:1 and 2.6:1 on white | fixed | |
+| P6-4 | index.html:108-114,301-309 | The three step titles are styled divs, not headings, and purple at 18.4px is 3.8:1 (normal-size text needs 4.5:1) | fixed | |
+| P6-5 | index.html:160-165,264-268 | Disabled Add and Send labels are 1.5:1 on their grey fill: the main call to action is unreadable until something is added | fixed | |
+| P6-6 | index.html:309 | The note textarea has no accessible name (its step title is not a label) | fixed | |
+| P6-7 | index.html:318 | Toasts (sent, copied, failed) are not announced to screen readers: no `role="status"`/`aria-live` | fixed | |
+| P6-8 | index.html:53-58,296 | `background-clip:text` on the whole h1 paints the title emoji as flat gradient silhouettes, and the heading's name reads the emoji aloud | fixed | |
+| P6-9 | index.html:315,386,396-397,465-470 | Decorative item emoji, cart emoji, cart swatch and the rocket are read aloud; each card's twelve swatches are an unnamed run of buttons; Send and ✕ have no `type` | fixed | |
+| P6-10 | index.html:39-40,132-139 | Keyboard focus is the thin default ring, square around round swatches; the empty-list hint (focused after the last remove) shows nothing | fixed | |
+| P6-11 | index.html:137,197 | The white filament swatch is almost invisible on a white card: its ring (#e2d9f5) is 1.3:1 | fixed | |
+| P6-12 | index.html:234-236 | At 320px with Start New Order shown, the Send label wraps to three lines and crowds the bar | fixed | |
+| P6-13 | index.html:530 | After the share sheet closes the toast says "Order sent!" though only a target was picked (copy part of P2-12) | fixed | |
+| P6-14 | index.html:554 | The last-resort toast says "copy the list and send it yourself" with nothing on the page to copy (copy part of P2-7) | fixed | |
+| P6-15 | index.html:41-43,571-572 | `prefers-reduced-motion` is ignored: Start New Order always smooth-scrolls and swatches and toast animate | fixed | |
+| P6-16 | index.html | Performance: one 19 KB file, system fonts, no images or requests; no layout overflow or console errors at 320, 375, 768 or 1280 px in any of 8 states | refuted | |
+| P6-17 | index.html:315 | The Send button does not say how many prints are in the list | declined | needs-nick: changes the button copy children see; the list is on screen above it |
+| P6-18 | index.html:160-165 | The disabled Add button could say "Pick a color first" instead of staying "Add to Print List" | declined | low-value: the disabled state is now legible (P6-5) and the label is what most specs and mutants key on |

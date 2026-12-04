@@ -12,9 +12,9 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
 | 3 | Tests | done | overhaul/phase-3 |
 | 4 | Security | done | overhaul/phase-4 |
 | 5 | Clean-up | done | overhaul/phase-5 |
-| 6 | UI | todo | |
-| 7 | Simulation or game balance | todo (does not apply: skip) | |
-| 8 | Research | todo (not run in the overhaul: skip) | |
+| 6 | UI | done | overhaul/phase-6 |
+| 7 | Simulation or game balance | skipped (does not apply) | |
+| 8 | Research | skipped (not run in the overhaul) | |
 | 9 | Wrap-up | todo | |
 | 10 | Land | todo | |
 
@@ -42,8 +42,8 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
   runs should point these at a scratch copy (port 8766 was used in phase 2 to run the suite on pre-fix code).
 - Coverage (phase 3): `& .\tests\Run-Tests.ps1 -Quiet -Coverage` records Chromium JS coverage in every test
   (`helpers.js` fixture, `MIMI_COVERAGE=1`) and `tests\coverage-report.js` prints line coverage of the inline
-  script plus every line no test ran; `-MinCoverage 95` makes it a gate. Now 100% (189/189), 34 tests (phase 5).
-- Mutation (phase 3): `& .\tests\Run-Mutation.ps1 -Workers 4` applies each of the 60 hand-written mutants in
+  script plus every line no test ran; `-MinCoverage 95` makes it a gate. Now 100% (193/193), 43 tests (phase 6).
+- Mutation (phase 3): `& .\tests\Run-Mutation.ps1 -Workers 4` applies each of the 82 hand-written mutants in
   `tests\mutants.js` to a scratch copy of `index.html` (default `$env:TEMP\mimi-mutants`, a free port), runs
   the suite with `-x --retries=1`, and writes `tests\test-results\mutation.txt`; `-WhatIf` only checks every
   mutant still applies exactly once. Add a mutant with each new behaviour. A full run takes 45-80 min here.
@@ -82,6 +82,16 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
   worked around with a frame-buster.
 - Phase 3: P3-1 (unreachable focus fallback) left in place and its mutant marked equivalent; removing code
   is phase 5's job.
+
+- Phase 6: done in this session, no workers (one file, every fix a few lines). The baseline mutation run was stopped
+  after 12 mutants (all killed): it runs the live specs, which this phase had to edit, so a full "before" run would
+  have mixed old and new tests. The full run after the changes is the check that counts.
+- Phase 6: button colours darkened (new `--btn-*` variables) rather than switching to dark label text, to keep the
+  white-on-colour look; the decorative `--pink`/`--purple`/`--blue` stay for the title and accents.
+- Phase 6: toast copy changed to "Order shared!" and "Couldn't send it from here. Show Mimi your print list
+  instead!" (the copy parts of P2-12 and P2-7); the send chain itself is unchanged.
+- Phase 6: `grid.spec.js` "Added!" and a browser-worker crash each failed once under `-Coverage` with the machine
+  loaded, then passed in three full runs; the "Added!" label shows for 700 ms, so a slow page can miss it. Not quarantined.
 
 ## Notes for later phases
 
@@ -127,6 +137,11 @@ test helper, an unused npm script), 2 declined, 1 deferred (P5-11, grid rebuilt 
 Suite 34/34, line coverage 100%; targeted mutation run on the 12 changed and focus mutants: 12/12 killed.
 Phase 6 (UI) should run the full mutation set once before and after its changes.
 
+### Phase 6 - UI (done)
+Screenshotted 8 states at 320/375/768/1280 px (`tests\Take-Screenshots.ps1`): 18 findings, 15 fixed (contrast of
+buttons, muted and disabled text; real headings, a labelled note, a live toast, a 3px focus ring, reduced motion,
+the title emoji, the 320 px bar, overclaiming toasts), 1 refuted (performance), 2 declined. New `tests/specs/ui.spec.js` (9 tests) and 22 `ui-*` mutants: 43 tests pass, coverage 100%, 82/82 mutants killed.
+
 ## Deploy steps
 
-None for phase 3 (tests and docs only). Phase 5's clean-up is in `index.html` and goes live with the merge; no behaviour change. Phase 4's P4-8 is in `index.html` and goes live with the merge to `main`. Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).
+Phase 6's UI fixes are all in `index.html` and go live with the merge to `main`; nothing else to deploy. None for phase 3 (tests and docs only). Phase 5's clean-up is in `index.html` and goes live with the merge; no behaviour change. Phase 4's P4-8 is in `index.html` and goes live with the merge to `main`. Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).

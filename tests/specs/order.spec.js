@@ -21,7 +21,7 @@ test("the share sheet gets the order text with the title '3D Print Order'", asyn
   await addItem(page, "Robot", "Silver");
   await page.locator("#note").fill("for school");
   await page.locator("#sendBtn").click();
-  await expect(page.locator("#toast")).toContainText("Order sent!");
+  await expect(page.locator("#toast")).toContainText("Order shared!");
   const data = (await page.evaluate(() => window.__sent.shareData))[0];
   expect(data).toEqual({ title: "3D Print Order", text: HEAD + "• Robot (Silver)\n\nNote: for school" });
   const sent = await page.evaluate(() => window.__sent);
@@ -118,7 +118,7 @@ for (const clipboard of ["fail", "none"]) {
     await openApp(page, { clipboard });
     await addItem(page, "Unicorn", "Pink");
     await page.locator("#sendBtn").click();
-    await expect(page.locator("#toast")).toHaveText("Couldn't share automatically — copy the list and send it yourself!");
+    await expect(page.locator("#toast")).toHaveText("Couldn't send it from here. Show Mimi your print list instead!");
     await expect(page.locator("#toast")).toHaveClass(/show/);
     // Nothing went out, so nothing to start over from; the list stays for a retry
     await expect(page.locator("#newOrderBtn")).toBeHidden();
