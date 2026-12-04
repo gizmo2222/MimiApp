@@ -1,16 +1,34 @@
 // Shared helpers for the specs. `stubSend` replaces the browser's share and clipboard APIs
 // before the page script runs, and records what the page tried to do in window.__sent.
-const { expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
+const base = require("@playwright/test");
+const { expect } = base;
+
+// With MIMI_COVERAGE=1 (Run-Tests.ps1 -Coverage) every test records Chromium's block coverage of the
+// page script into test-results/coverage/; tests/coverage-report.js merges it into uncovered lines.
+const COVERAGE_DIR = path.join(__dirname, "..", "test-results", "coverage");
+const test = base.test.extend({
+  page: async ({ page }, use, testInfo) => {
+    const on = process.env.MIMI_COVERAGE === "1";
+    if (on) await page.coverage.startJSCoverage({ resetOnNavigation: false });
+    await use(page);
+    if (!on) return;
+    const entries = (await page.coverage.stopJSCoverage()).filter((e) => /index\.html$/.test(e.url));
+    fs.mkdirSync(COVERAGE_DIR, { recursive: true });
+    fs.writeFileSync(path.join(COVERAGE_DIR, `${testInfo.testId}.json`), JSON.stringify(entries));
+  },
+});
 
 /**
  * @param {import('@playwright/test').Page} page
- * @param {{ share?: 'resolve'|'abort'|'fail'|'pending'|'none', clipboard?: 'ok'|'fail'|'none',
+ * @param {{ share?: 'resolve'|'abort'|'busy'|'fail'|'pending'|'none', clipboard?: 'ok'|'fail'|'none',
  *           phone?: string, email?: string }} opts
  */
 async function openApp(page, opts = {}) {
   const o = { share: "none", clipboard: "ok", phone: "", email: "", ...opts };
   await page.addInitScript((o) => {
-    window.__sent = { share: [], clipboard: [], nav: [] };
+    window.__sent = { share: [], shareData: [], clipboard: [], nav: [] };
     const nav = window.navigator;
     if (o.share === "none") {
       Object.defineProperty(nav, "share", { value: undefined, configurable: true });
@@ -19,9 +37,10 @@ async function openApp(page, opts = {}) {
         configurable: true,
         value: (data) => {
           window.__sent.share.push(data.text);
+          window.__sent.shareData.push(data);
           if (o.share === "resolve") return Promise.resolve();
           if (o.share === "pending") return new Promise(() => {});
-          const name = o.share === "abort" ? "AbortError" : "NotAllowedError";
+          const name = o.share === "abort" ? "AbortError" : o.share === "busy" ? "InvalidStateError" : "NotAllowedError";
           return Promise.reject(new DOMException("stub", name));
         },
       });
@@ -59,4 +78,4 @@ function cartRows(page) {
   return page.locator("#cart .cart-row");
 }
 
-module.exports = { openApp, addItem, cartRows, expect };
+module.exports = { test, openApp, addItem, cartRows, expect };

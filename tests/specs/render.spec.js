@@ -1,6 +1,5 @@
 // Regression tests for render and state findings (docs/overhaul-findings.md).
-const { test } = require("@playwright/test");
-const { openApp, addItem, cartRows, expect } = require("./helpers");
+const { test, openApp, addItem, cartRows, expect } = require("./helpers");
 
 test("P2-1: a double-tap on a print-list ✕ removes only that item", async ({ page }) => {
   await openApp(page);

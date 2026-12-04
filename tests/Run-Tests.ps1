@@ -13,13 +13,28 @@ Print only a one-line result, plus the failing tests' output when something fail
 .PARAMETER Grep
 Run only the tests whose title matches this pattern.
 
+.PARAMETER Workers
+How many browser workers run at once (Playwright's default is half the CPU cores). Use fewer on a
+busy machine, where page loads can hit the 30 s test timeout.
+
+.PARAMETER Coverage
+Record Chromium's JS coverage of the page script in every test, then print the line coverage of
+index.html's inline script and the lines no test ran (tests\coverage-report.js). Exits non-zero if a
+test fails or coverage is below -MinCoverage.
+
+.PARAMETER MinCoverage
+With -Coverage, the lowest line coverage (percent) that still passes. Default 0.
+
 .EXAMPLE
 & .\tests\Run-Tests.ps1 -Quiet
 #>
 [CmdletBinding()]
 param(
     [switch]$Quiet,
-    [string]$Grep
+    [string]$Grep,
+    [int]$Workers = 0,
+    [switch]$Coverage,
+    [double]$MinCoverage = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,8 +46,12 @@ try {
         npx playwright install chromium | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'playwright install failed' }
     }
+    $covDir = Join-Path $PSScriptRoot 'test-results\coverage'
+    if (Test-Path $covDir) { Remove-Item -Recurse -Force $covDir }
+    if ($Coverage) { $env:MIMI_COVERAGE = '1' } else { Remove-Item Env:MIMI_COVERAGE -ErrorAction SilentlyContinue }
     $argList = @('playwright', 'test')
     if ($Grep) { $argList += @('--grep', $Grep) }
+    if ($Workers -gt 0) { $argList += @('--workers', $Workers) }
     if ($Quiet) {
         $log = Join-Path $PSScriptRoot 'test-results\last-run.txt'
         New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
@@ -48,11 +67,15 @@ try {
         } else {
             $out | Where-Object { $_ -notmatch '^\[\d+/\d+\]' -and $_ -notmatch 'Warning: The .NO_COLOR|trace-warnings' }
         }
-        exit $code
     } else {
         & npx @argList
-        exit $LASTEXITCODE
+        $code = $LASTEXITCODE
     }
+    if ($Coverage) {
+        & node (Join-Path $PSScriptRoot 'coverage-report.js') --min $MinCoverage
+        if ($LASTEXITCODE -ne 0 -and $code -eq 0) { $code = $LASTEXITCODE }
+    }
+    exit $code
 } finally {
     Pop-Location
 }

@@ -9,7 +9,7 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
 |---|---|---|---|
 | 1 | Map | done | overhaul/phase-1 |
 | 2 | Bug hunt | done | overhaul/phase-2 |
-| 3 | Tests | todo | |
+| 3 | Tests | done | overhaul/phase-3 |
 | 4 | Security | todo | |
 | 5 | Clean-up | todo | |
 | 6 | UI | todo | |
@@ -39,9 +39,15 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
   `location.href` navigations. Every area (render, order, state, ui) now has a harness; style has none beyond it.
 - `$env:MIMI_APP_DIR` serves another copy of the app and `$env:MIMI_PORT` another port: phase 3's mutation
   runs should point these at a scratch copy (port 8766 was used in phase 2 to run the suite on pre-fix code).
-- Coverage: none measured yet. Phase 3 can use Playwright's Chromium JS coverage (`page.coverage.startJSCoverage`)
-  on the inline script. Mutation: no tool fits an inline script well; mutate a scratch copy of `index.html`
-  by script (flip conditions, drop calls) and check the specs fail.
+- Coverage (phase 3): `& .\tests\Run-Tests.ps1 -Quiet -Coverage` records Chromium JS coverage in every test
+  (`helpers.js` fixture, `MIMI_COVERAGE=1`) and `tests\coverage-report.js` prints line coverage of the inline
+  script plus every line no test ran; `-MinCoverage 95` makes it a gate. Now 99.5% (188/189), 33 tests.
+- Mutation (phase 3): `& .\tests\Run-Mutation.ps1 -Workers 4` applies each of the 59 hand-written mutants in
+  `tests\mutants.js` to a scratch copy of `index.html` (default `$env:TEMP\mimi-mutants`, a free port), runs
+  the suite with `-x --retries=1`, and writes `tests\test-results\mutation.txt`; `-WhatIf` only checks every
+  mutant still applies exactly once. Add a mutant with each new behaviour. A full run takes 45-80 min here.
+- The machine is often at 100% CPU from other sessions: pass `-Workers 4` (or 2) to both scripts, or page
+  loads hit the 30 s timeout. The Playwright config no longer reuses a server already on the port.
 - Doc map: `docs/DOC-MAP.md`, checked with `& $HOME\.claude\tools\Test-DocMap.ps1 -Fix -Quiet`.
 - Scratch output `.playwright-mcp/` is git-ignored. `.gitattributes` (LF; CRLF for .ps1/.cmd) was added
   in its own commit; renormalising changed no files.
@@ -61,6 +67,13 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
   list by hand clears it. Focus fallbacks: next row's ✕, else the previous, else the empty-list hint
   (`#cartEmpty`, now `tabindex="-1"`); Start New Order focuses the first swatch.
 - Phase 2: P2-8, P2-11, P2-12 declined as needs-nick (send-chain and re-send behaviour are product choices).
+- Phase 3: tests written in this session, not by workers: two new spec files for one small script, and the
+  coverage report showed the gaps line by line. Mutants are literal find/replace pairs, not a mutation
+  tool, since the code is an inline script; `mutate.js --dry-run` (`-WhatIf`) is its self-check.
+- Phase 3: `reuseExistingServer` set to false after another project's server on 8766 silently stood in for
+  the scratch copy; the mutation runner now picks a free port and retries a failing test once (load flakes).
+- Phase 3: P3-1 (unreachable focus fallback) left in place and its mutant marked equivalent; removing code
+  is phase 5's job.
 
 ## Notes for later phases
 
@@ -71,6 +84,9 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
   (not user input, so likely safe, but phase 4 should confirm the note never reaches `innerHTML`);
   the Add button's 700 ms timeout re-renders the whole grid, which may drop focus for keyboard users.
 
+- Phase 4/5: after any change to `index.html`, run `& .\tests\Run-Mutation.ps1 -WhatIf`; a mutant whose
+  `find` text no longer matches must be updated in `tests\mutants.js`. Phase 5 can drop P3-1's dead
+  fallback (then delete the `grid-focus-first-swatch` mutant).
 - Phase 6 (copy): the toast wording "copy the list" (P2-7) and "Order sent!" (P2-12) overclaim; the toast has
   no `role="status"`/`aria-live`; check the focus outline on `#cartEmpty` now that it can take focus.
 
@@ -86,6 +102,11 @@ Built the Playwright harness (`tests\Run-Tests.ps1`), then 14 findings from find
 (P2-1..6, P2-9: double-tap removes, lost colour/duplicate Add, dropped focus, Start New Order, double Send),
 6 declined, 1 refuted; each fix has a test seen failing on the pre-fix code. Phase 3 measures coverage next.
 
+### Phase 3 - Tests (done)
+Added a coverage switch to `Run-Tests.ps1` and `Run-Mutation.ps1` (59 mutants on a scratch copy); 16 more
+tests (`grid.spec.js`, `order.spec.js`, 33 in all) took line coverage from 97.4% to 99.5%. Mutation: 58/59
+killed; the first pass left 2 survivors, now killed by new tests, and 1 is equivalent (P3-1). No app change.
+
 ## Deploy steps
 
-None. Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).
+None for phase 3 (tests and docs only). Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).

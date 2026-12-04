@@ -35,11 +35,26 @@ None. Edit `index.html`, commit, push to `main`; Pages updates in about a minute
 ## Test
 
 Playwright browser tests live in `tests/` (dev-only `package.json`; the app itself stays dependency-free). The
-runner installs them on first use, serves the repo root on http://127.0.0.1:8765/ and runs every spec in Chromium:
+runner installs them on first use, serves the repo root on http://127.0.0.1:8765/ and runs every spec in Chromium
+(it never reuses a server already on that port, so a busy port fails the run rather than testing another site):
 
 ```powershell
 & .\tests\Run-Tests.ps1 -Quiet
 ```
+
+Coverage and mutation (both for the inline script; neither touches `index.html`):
+
+```powershell
+& .\tests\Run-Tests.ps1 -Quiet -Coverage
+```
+
+```powershell
+& .\tests\Run-Mutation.ps1 -Workers 4
+```
+
+`-Coverage` prints the line coverage and every line no test ran. `Run-Mutation.ps1` applies each mutant in
+`tests/mutants.js` to a scratch copy, served on a free port, and expects the suite to fail on it; add a mutant there when you add
+behaviour. On a busy machine pass `-Workers 2` or `4` so page loads stay inside the 30 s test timeout.
 
 Specs are in `tests/specs/`; `helpers.js` stubs `navigator.share` and `navigator.clipboard`, and sets `MIMI.phone` /
 `MIMI.email` by rewriting the served page, so every send path is testable. Set `$env:MIMI_APP_DIR` to serve another

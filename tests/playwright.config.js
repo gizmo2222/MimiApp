@@ -17,7 +17,8 @@ module.exports = defineConfig({
   webServer: {
     command: `python -m http.server ${PORT} --bind 127.0.0.1 --directory \"${APP_DIR}\"`,
     url: `http://127.0.0.1:${PORT}/index.html`,
-    reuseExistingServer: true,
+    // Never reuse: another project's server on this port would be tested instead, silently
+    reuseExistingServer: false,
     stdout: "ignore",
     stderr: "ignore",
   },

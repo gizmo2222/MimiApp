@@ -1,6 +1,5 @@
 // Regression tests for send-path findings (docs/overhaul-findings.md).
-const { test } = require("@playwright/test");
-const { openApp, addItem, expect } = require("./helpers");
+const { test, openApp, addItem, expect } = require("./helpers");
 
 test("P2-9: a second tap on Send while the share sheet is open starts no other send", async ({ page }) => {
   // Real browsers reject a second share() with InvalidStateError while one is pending.
