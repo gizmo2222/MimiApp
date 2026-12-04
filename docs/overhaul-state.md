@@ -16,7 +16,7 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
 | 7 | Simulation or game balance | skipped (does not apply) | |
 | 8 | Research | skipped (not run in the overhaul) | |
 | 9 | Wrap-up | done | overhaul/phase-9 |
-| 10 | Land | done (merged locally; push pending, see phase log) | main |
+| 10 | Land | done | main |
 
 ## Which phases apply
 
@@ -150,14 +150,15 @@ Refreshed `CLAUDE.md` (all state and order symbols, a boot row, "Behaviour the t
 corrected 12 doc-map end lines; wrote `docs/overhaul-summary.md` (per-phase changes, what is left, top ten next).
 Docs only: 43 tests pass, coverage 100%. For /land: nothing is pushed; the phase branches chain 1 -> 9, so merging `overhaul/phase-9` brings all of them.
 
-### Phase 10 - Land (done locally)
+### Phase 10 - Land (done)
 Nick approved merge, push and deploy up front ("Complete all steps available without stopping, commit, push,
 and deploy at the end"). `main` had not moved since phase 1 was cut (1252fcc), so no catch-up merge was needed.
 Nothing was approved to fix in this phase, so no workers or workflow ran. Merged `overhaul/phase-9` into `main`
 with `--no-ff` (8dcff05); 43 tests pass on `main`. The push to `origin` was blocked by the session's permission
-classifier, so Nick pushes by hand (`git push origin main`); that push is the Pages deploy. The `overhaul/phase-*`
-branches are kept until the push lands (Nick's rule: delete merged phase branches only after main is pushed).
-No stray worktrees and no worker branches were found.
+classifier, so Nick pushed by hand (9d3ab28). Pages built 9d3ab28 (pages-build-deployment run succeeded,
+2026-12-04) and https://gizmo2222.github.io/MimiApp/ serves the new `index.html` (checked: `ORDER_TITLE`,
+`CSS.escape`, the `--btn-*` colours, the live-region toast, "Order shared"). The `overhaul/phase-*` branches
+(local only, never pushed) were deleted after the push. No stray worktrees and no worker branches were found.
 
 ## Deferred
 
