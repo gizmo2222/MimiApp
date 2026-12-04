@@ -16,7 +16,7 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
 | 7 | Simulation or game balance | skipped (does not apply) | |
 | 8 | Research | skipped (not run in the overhaul) | |
 | 9 | Wrap-up | done | overhaul/phase-9 |
-| 10 | Land | todo | |
+| 10 | Land | done (merged locally; push pending, see phase log) | main |
 
 ## Which phases apply
 
@@ -150,6 +150,37 @@ Refreshed `CLAUDE.md` (all state and order symbols, a boot row, "Behaviour the t
 corrected 12 doc-map end lines; wrote `docs/overhaul-summary.md` (per-phase changes, what is left, top ten next).
 Docs only: 43 tests pass, coverage 100%. For /land: nothing is pushed; the phase branches chain 1 -> 9, so merging `overhaul/phase-9` brings all of them.
 
+### Phase 10 - Land (done locally)
+Nick approved merge, push and deploy up front ("Complete all steps available without stopping, commit, push,
+and deploy at the end"). `main` had not moved since phase 1 was cut (1252fcc), so no catch-up merge was needed.
+Nothing was approved to fix in this phase, so no workers or workflow ran. Merged `overhaul/phase-9` into `main`
+with `--no-ff` (8dcff05); 43 tests pass on `main`. The push to `origin` was blocked by the session's permission
+classifier, so Nick pushes by hand (`git push origin main`); that push is the Pages deploy. The `overhaul/phase-*`
+branches are kept until the push lands (Nick's rule: delete merged phase branches only after main is pushed).
+No stray worktrees and no worker branches were found.
+
+## Deferred
+
+Left for `/backlog`. None of these blocks the deploy; the needs-Nick ones change what children see, so they were
+deferred rather than decided in phase 10.
+
+- P2-8 (needs-nick): the sms:/mailto: path counts the order as sent before the link opens and never tries the
+  clipboard. Decide whether that path should also copy the order text. `sendOrder` in `index.html`.
+- P2-11 (needs-nick): Send stays enabled after a send, so a second tap re-sends. Decide whether Send locks until
+  Start New Order. Start New Order (P2-6) is the current safeguard.
+- P2-12 (needs-nick): Start New Order clears the list and note without asking. Decide whether it confirms first.
+  (The "Order sent!" copy part was fixed in phase 6.)
+- P6-17 (needs-nick): show the count on Send ("Send 3 prints to Mimi"). Changes copy that specs and mutants key on.
+- P5-11 (risky-surface): update the picked card in place instead of rebuilding all twelve in `renderGrid`;
+  this would drop the focus-key save and restore. Rerun the full mutation set after (`Run-Mutation.ps1 -Workers 4`).
+- CI: no GitHub Actions workflow runs `tests\Run-Tests.ps1 -Quiet` on push (CI config was off-limits to the overhaul).
+- Flaky test: the `grid.spec.js` "Added!" check can miss the 700 ms label on a loaded machine. Wait on the label.
+- `Test-DocMap.ps1` checks only each row's start line; teach it end lines.
+- P4-1 / P6-18 if the catalog grows: build cards with `textContent`; "Pick a color first" on the disabled Add.
+- Not yet checked: the real share sheet on a phone (manual check in `CLAUDE.md`) on the Pages URL after the push.
+- Declined low-value (no action unless circumstances change): P2-7, P2-10, P2-14, P4-3, P4-4, P4-9, P5-9, P5-10.
+
 ## Deploy steps
 
-None for phase 9 (docs only). Phase 6's UI fixes are all in `index.html` and go live with the merge to `main`; nothing else to deploy. None for phase 3 (tests and docs only). Phase 5's clean-up is in `index.html` and goes live with the merge; no behaviour change. Phase 4's P4-8 is in `index.html` and goes live with the merge to `main`. Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).
+Phase 10: push `main` to `origin` (GitHub Pages serves the repo root of `main`, so the push is the deploy),
+then check the Pages URL loads the new build. Nothing else. None for phase 9 (docs only). Phase 6's UI fixes are all in `index.html` and go live with the merge to `main`; nothing else to deploy. None for phase 3 (tests and docs only). Phase 5's clean-up is in `index.html` and goes live with the merge; no behaviour change. Phase 4's P4-8 is in `index.html` and goes live with the merge to `main`. Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).
