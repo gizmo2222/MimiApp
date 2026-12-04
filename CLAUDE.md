@@ -71,8 +71,9 @@ colour on two cards, add both, remove one, add a note, press Send, then Start Ne
 
 ## Configure
 
-The top of the `<script>` block: `MIMI` (recipient), `CATALOG` (items) and `COLORS` (filaments). See the
-[README](README.md).
+The top of the `<script>` block: `MIMI` (recipient), `ORDER_TITLE` (share title and email subject), `CATALOG`
+(items) and `COLORS` (filaments). See the [README](README.md). Ids go through `CSS.escape` in the focus lookup, so
+any id is safe; names and emoji are written into `innerHTML`, so keep them plain text (no `<`).
 
 ## Areas
 
@@ -83,17 +84,39 @@ refresh them:
 & $HOME\.claude\tools\Test-DocMap.ps1 -Fix -Quiet
 ```
 
+The check only looks at each row's first line: after a function grows or shrinks, correct its end line by hand.
+
 | Area | Where in index.html | What |
 |---|---|---|
 | style | `<style>` | Palette, catalog grid, cards, swatches, print list, send bar, toast |
 | markup | `<body>` | Header, the three numbered steps, send bar, toast element |
 | config | top of `<script>` | `MIMI`, `CATALOG`, `COLORS` |
-| state | `cart`, `cardColorSelection` | In-memory cart and the colour picked on each card |
+| state | `cart`, `cardColorSelection`, `justAdded`, `orderWasSent`, `lastRemoveAt` | In-memory cart, the colour picked on each card, the cards showing "Added!", whether the listed order went out, the last ✕ tap |
 | render | `renderGrid`, `renderCart` | Rebuild the catalog and the print list from state |
-| order | `buildOrderText`, `sendOrder`, `orderSent`, `startNewOrder` | Make the message, send it, reset |
-| ui | `showToast` | Toast messages |
+| order | `buildOrderText`, `sendOrder`, `trySendOrder`, `orderSent`, `startNewOrder` | Make the message, send it, reset |
+| ui | `showToast` | Toast messages (`#toast` is a polite live region) |
+| boot | last lines of `<script>` | Wire the two bar buttons, first render |
+
+## Behaviour the tests pin down
+
+Read these before changing the render or send code; each came from a bug fixed in the overhaul.
+- `renderGrid` rebuilds all twelve cards on every pick and Add, then puts focus back on the element with the
+  same `data-focus-key`. Patching one card in place instead is deferred (P5-11).
+- After Add, the card shows "Added!" for 700 ms from `justAdded`; a colour picked meanwhile is kept.
+- A ✕ within 400 ms of the last one is ignored (a double-tap is two clicks); focus moves to the next row's ✕,
+  else the previous one, else the empty-list hint.
+- `sendOrder` ignores taps while a send is in flight. Share, then `sms:`, then `mailto:`, then the clipboard;
+  closing the share sheet (AbortError) changes nothing.
+- After a send, Start New Order stays shown while any sent item is still listed (`orderWasSent`).
+- Colours meet WCAG AA: button gradients use the `--btn-*` variables and secondary text `--muted`; the
+  brighter `--pink`/`--purple`/`--blue` are for the title and accents only.
+
+## Scripts
+
+Every script is listed in [tools/README.md](tools/README.md); register new ones there.
 
 ## Overhaul
 
-A multi-session quality pass is under way: `docs/overhaul-state.md` is its ledger and
-`docs/overhaul-findings.md` its findings table.
+Round 1 of a multi-session quality pass ran phases 1-6 and 9 (7 and 8 skipped): `docs/overhaul-state.md` is its
+ledger, `docs/overhaul-findings.md` its findings table and `docs/overhaul-summary.md` what changed and what to do
+next. Phase 10 (`/land`) merges it to `main`.

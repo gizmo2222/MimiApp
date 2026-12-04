@@ -15,7 +15,7 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
 | 6 | UI | done | overhaul/phase-6 |
 | 7 | Simulation or game balance | skipped (does not apply) | |
 | 8 | Research | skipped (not run in the overhaul) | |
-| 9 | Wrap-up | todo | |
+| 9 | Wrap-up | done | overhaul/phase-9 |
 | 10 | Land | todo | |
 
 ## Which phases apply
@@ -93,6 +93,9 @@ phase 1 was cut from `main` at 1252fcc). Findings: [overhaul-findings.md](overha
 - Phase 6: `grid.spec.js` "Added!" and a browser-worker crash each failed once under `-Coverage` with the machine
   loaded, then passed in three full runs; the "Added!" label shows for 700 ms, so a slow page can miss it. Not quarantined.
 
+- Phase 9: done in this session, no workers (docs only). `Test-DocMap.ps1` checks only each row's first line, so
+  the 12 stale end lines it passed were corrected by hand; CLAUDE.md now says so.
+
 ## Notes for later phases
 
 - GitHub Pages serves the repo root, so `CLAUDE.md`, `docs/` and any `tests/` folder are public. Fine as
@@ -142,6 +145,11 @@ Screenshotted 8 states at 320/375/768/1280 px (`tests\Take-Screenshots.ps1`): 18
 buttons, muted and disabled text; real headings, a labelled note, a live toast, a 3px focus ring, reduced motion,
 the title emoji, the 320 px bar, overclaiming toasts), 1 refuted (performance), 2 declined. New `tests/specs/ui.spec.js` (9 tests) and 22 `ui-*` mutants: 43 tests pass, coverage 100%, 82/82 mutants killed.
 
+### Phase 9 - Wrap-up (done)
+Refreshed `CLAUDE.md` (all state and order symbols, a boot row, "Behaviour the tests pin down", the script index) and
+corrected 12 doc-map end lines; wrote `docs/overhaul-summary.md` (per-phase changes, what is left, top ten next).
+Docs only: 43 tests pass, coverage 100%. For /land: nothing is pushed; the phase branches chain 1 -> 9, so merging `overhaul/phase-9` brings all of them.
+
 ## Deploy steps
 
-Phase 6's UI fixes are all in `index.html` and go live with the merge to `main`; nothing else to deploy. None for phase 3 (tests and docs only). Phase 5's clean-up is in `index.html` and goes live with the merge; no behaviour change. Phase 4's P4-8 is in `index.html` and goes live with the merge to `main`. Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).
+None for phase 9 (docs only). Phase 6's UI fixes are all in `index.html` and go live with the merge to `main`; nothing else to deploy. None for phase 3 (tests and docs only). Phase 5's clean-up is in `index.html` and goes live with the merge; no behaviour change. Phase 4's P4-8 is in `index.html` and goes live with the merge to `main`. Phase 2 fixes are all in `index.html` and go live when the branch reaches `main` (Pages).
