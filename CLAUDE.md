@@ -1,0 +1,67 @@
+# Mimi's 3D Print Shop
+
+A kid-friendly pretend 3D-print shop. A child picks an item (dragon, T-Rex, race car...), picks a filament
+colour on that item's card, adds it to a print list, optionally writes a note, and sends the order to Mimi.
+Sending uses the device share sheet, then an SMS or email link if `MIMI.phone` / `MIMI.email` is set, then
+the clipboard.
+
+- One file: [index.html](index.html) holds the CSS, markup and script. No build step, no dependencies.
+- No backend, no accounts, no localStorage: the cart lives in memory and is gone on reload. Keep it that way
+  unless Nick approves otherwise.
+- Deployed by GitHub Pages from the repo root on `main`. Everything in the repo is public there, docs
+  included, so never commit a real phone number, email or anything private.
+
+## Run
+
+Open the file directly:
+
+```powershell
+Start-Process .\index.html
+```
+
+Or serve it on localhost (the share sheet and clipboard need a secure context, and localhost counts):
+
+```powershell
+python -m http.server 8000
+```
+
+then open http://localhost:8000/. On a desktop browser without `navigator.share` the order is copied to
+the clipboard; to see the share sheet, open the localhost or Pages URL on a phone.
+
+## Build
+
+None. Edit `index.html`, commit, push to `main`; Pages updates in about a minute.
+
+## Test
+
+There is no automated test harness yet (see `docs/overhaul-state.md`, "Environment"). Manual check: open
+the page, pick a colour on two cards, add both, remove one, add a note, press Send, then Start New Order.
+
+## Configure
+
+The top of the `<script>` block: `MIMI` (recipient), `CATALOG` (items) and `COLORS` (filaments). See the
+[README](README.md).
+
+## Areas
+
+Line ranges for every key symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md). After editing `index.html`,
+refresh them:
+
+```powershell
+& $HOME\.claude\tools\Test-DocMap.ps1 -Fix -Quiet
+```
+
+| Area | Where in index.html | What |
+|---|---|---|
+| style | `<style>` | Palette, catalog grid, cards, swatches, print list, send bar, toast |
+| markup | `<body>` | Header, the three numbered steps, send bar, toast element |
+| config | top of `<script>` | `MIMI`, `CATALOG`, `COLORS` |
+| state | `cart`, `cardColorSelection` | In-memory cart and the colour picked on each card |
+| render | `renderGrid`, `renderCart` | Rebuild the catalog and the print list from state |
+| order | `buildOrderText`, `sendOrder`, `orderSent`, `startNewOrder` | Make the message, send it, reset |
+| ui | `showToast` | Toast messages |
+
+## Overhaul
+
+A multi-session quality pass is under way: `docs/overhaul-state.md` is its ledger and
+`docs/overhaul-findings.md` its findings table.
