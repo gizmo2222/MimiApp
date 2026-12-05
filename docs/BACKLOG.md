@@ -35,7 +35,7 @@ P2-3 (`render.spec.js`) and the "Added!" contrast check (`ui.spec.js`) had the s
 requestAnimationFrame, so tests on it click inside the page, not with Playwright's click. Suite 43 passed.
 Grid mutants 19/19 killed. The five changed tests passed 8 runs each.
 
-**B4, blocked 2026-12-05.** `$HOME\.claude	ools` is a git repo, and another session had uncommitted work in
+**B4, blocked 2026-12-05.** `$HOME\.claude\tools` is a git repo, and another session had uncommitted work in
 `Test-DocMap.ps1` and `Test-TestDocMap.ps1` (a declaration check, a new case 9). This batch left both files as it
 found them. The finished change (an end inside the block is drift; an end past it passes only on a boundary;
 `-StartOnly` keeps the old check) is saved with a hand-over note in the side-session notes folder
@@ -44,6 +44,6 @@ that work is committed. That session's case 9 needs one fixture changed, as the 
 MimiApp and letter-tracer pass, and warcardgame has four genuinely stale ends.
 
 **This batch also:** the Chromium build Playwright 1.65.2 needs (headless shell v1255) was missing from
-`F:	ools\ms-playwright`, so every test failed to launch. `npx playwright install chromium` (in `tests\`)
+`F:\tools\ms-playwright`, so every test failed to launch. `npx playwright install chromium` (in `tests\`)
 fixed it. `Run-Tests.ps1` only installs browsers when `node_modules` is missing. B2 was not started (the
 context budget ran out) and is next.
