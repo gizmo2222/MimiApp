@@ -312,7 +312,7 @@
 
 <div class="send-bar">
   <button id="newOrderBtn" class="new-order-btn" type="button" hidden>Start New Order</button>
-  <button id="sendBtn" class="send-btn" type="button" disabled>Send Order to Mimi <span aria-hidden="true">🚀</span></button>
+  <button id="sendBtn" class="send-btn" type="button" disabled><span id="sendLabel">Send Order to Mimi</span> <span aria-hidden="true">🚀</span></button>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -363,6 +363,7 @@
   const cartEl = document.getElementById("cart");
   const cartEmpty = document.getElementById("cartEmpty");
   const sendBtn = document.getElementById("sendBtn");
+  const sendLabel = document.getElementById("sendLabel");
   const noteEl = document.getElementById("note");
   const toastEl = document.getElementById("toast");
   const newOrderBtn = document.getElementById("newOrderBtn");
@@ -452,6 +453,8 @@
     if (cart.length === 0) orderWasSent = false;
     // Keep offering a fresh list while the sent items are still in it, even after edits
     newOrderBtn.hidden = !orderWasSent;
+    const n = cart.length;
+    sendLabel.textContent = n ? `Send ${n} ${n === 1 ? "print" : "prints"} to ${MIMI.name}` : `Send Order to ${MIMI.name}`;
     cartEl.innerHTML = "";
     if (cart.length === 0){
       cartEl.appendChild(cartEmpty);
