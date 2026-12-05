@@ -19,14 +19,14 @@ after editing `index.html`). Everything lives in one file, so the Area column is
 | config | index.html | `MIMI` | 322-322 | Recipient name, optional phone (SMS) and email fallbacks |
 | config | index.html | `CATALOG` | 325-338 | Printable items: id, emoji, name, blurb |
 | config | index.html | `COLORS` | 340-353 | Filament colours: id, name, hex |
-| state | index.html | `cart` | 356-368 | In-memory cart, per-card colour pick, cached DOM elements |
-| render | index.html | `renderGrid` | 370-449 | Builds every catalog card, swatches and add button; re-renders on each pick |
-| render | index.html | `renderCart` | 451-491 | Builds the print list, remove buttons, enables/disables Send |
-| order | index.html | `buildOrderText` | 493-501 | Plain-text order message, with the optional note |
-| ui | index.html | `showToast` | 505-510 | Shows a toast for a while; one timer shared by all toasts |
-| order | index.html | `sendOrder` | 514-522 | Guard against a second tap while a send is in flight, then run `trySendOrder` |
-| order | index.html | `trySendOrder` | 524-559 | Share sheet, then SMS or email (copying the order too), then clipboard, then a failure toast |
-| order | index.html | `copyText` | 562-569 | Puts text on the clipboard; true on success, false if missing or refused |
-| order | index.html | `orderSent` | 572-576 | Success toast and reveals "Start New Order" |
-| order | index.html | `startNewOrder` | 578-586 | Clears cart and note, scrolls to top |
-| boot | index.html | `sendBtn.addEventListener` | 588-592 | Wires the two bar buttons and does the first render |
+| state | index.html | `cart` | 356-369 | In-memory cart, per-card colour pick, cached DOM elements |
+| render | index.html | `renderGrid` | 371-450 | Builds every catalog card, swatches and add button; re-renders on each pick |
+| render | index.html | `renderCart` | 452-494 | Builds the print list, remove buttons, enables/disables Send and sets its count ("Send 3 prints to Mimi") |
+| order | index.html | `buildOrderText` | 496-504 | Plain-text order message, with the optional note |
+| ui | index.html | `showToast` | 508-513 | Shows a toast for a while; one timer shared by all toasts |
+| order | index.html | `sendOrder` | 517-525 | Guard against a second tap while a send is in flight, then run `trySendOrder` |
+| order | index.html | `trySendOrder` | 527-562 | Share sheet, then SMS or email (copying the order too), then clipboard, then a failure toast |
+| order | index.html | `copyText` | 565-572 | Puts text on the clipboard; true on success, false if missing or refused |
+| order | index.html | `orderSent` | 575-579 | Success toast and reveals "Start New Order" |
+| order | index.html | `startNewOrder` | 581-589 | Clears cart and note, scrolls to top |
+| boot | index.html | `sendBtn.addEventListener` | 591-595 | Wires the two bar buttons and does the first render |

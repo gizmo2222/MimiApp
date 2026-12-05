@@ -45,7 +45,7 @@ test("each card's swatches are a named group, and decorative emoji are hidden fr
   const row = cartRows(page).first();
   await expect(row.locator(".cart-emoji")).toHaveAttribute("aria-hidden", "true");
   await expect(row.locator(".cart-swatch")).toHaveAttribute("aria-hidden", "true");
-  await expect(page.getByRole("button", { name: "Send Order to Mimi", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send 1 print to Mimi", exact: true })).toBeEnabled();
 });
 
 test("the toast is a polite live region", async ({ page }) => {
@@ -141,4 +141,30 @@ test("without reduced motion, Start New Order scrolls smoothly", async ({ page }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openApp(page);
   expect(await scrollAfterNewOrder(page)).toBeGreaterThan(0);
+});
+
+// B6 (P6-17): Send says how many prints are going out
+test("B6: Send shows the print count, singular and plural, and goes back to 'Send Order' when the list empties", async ({ page }) => {
+  await openApp(page);
+  const send = page.locator("#sendBtn");
+  await expect(send).toHaveAccessibleName("Send Order to Mimi");
+  await expect(send).toBeDisabled();
+  await addItem(page, "Dragon", "Red");
+  await expect(send).toHaveAccessibleName("Send 1 print to Mimi");
+  await addItem(page, "Dragon", "Blue");
+  await addItem(page, "Robot", "Silver");
+  await expect(send).toHaveAccessibleName("Send 3 prints to Mimi");
+  await expect(send.locator("#sendLabel")).toHaveText("Send 3 prints to Mimi");
+  await page.getByRole("button", { name: "Remove Dragon (Blue)" }).click();
+  await expect(send).toHaveAccessibleName("Send 2 prints to Mimi");
+  await send.click();
+  await page.locator("#newOrderBtn").click();
+  await expect(send).toHaveAccessibleName("Send Order to Mimi");
+});
+
+test("B6: the Send label uses the recipient's name from MIMI", async ({ page }) => {
+  await openApp(page, { edit: [['const MIMI = { name: "Mimi"', 'const MIMI = { name: "Nana"']] });
+  await expect(page.locator("#sendBtn")).toHaveAccessibleName("Send Order to Nana");
+  await addItem(page, "Shark", "Green");
+  await expect(page.locator("#sendBtn")).toHaveAccessibleName("Send 1 print to Nana");
 });
