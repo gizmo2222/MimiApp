@@ -60,6 +60,9 @@ Screenshots of every screen at phone, tablet and desktop widths, for a UI check 
 & .\tests\Take-Screenshots.ps1
 ```
 
+GitHub Actions runs the same suite on every push and pull request (`.github/workflows/tests.yml`;
+`tests/specs/ci.spec.js` checks the workflow still installs the locked tree and runs from `tests/`).
+
 `-Coverage` prints the line coverage and every line no test ran. `Run-Mutation.ps1` applies each mutant in
 `tests/mutants.js` to a scratch copy, served on a free port, and expects the suite to fail on it; add a mutant there when you add
 behaviour. On a busy machine pass `-Workers 2` or `4` so page loads stay inside the 30 s test timeout.
