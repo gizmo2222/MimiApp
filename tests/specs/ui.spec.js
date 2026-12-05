@@ -1,6 +1,6 @@
 // Accessibility and polish from overhaul phase 6 (docs/overhaul-findings.md, P6 rows): headings, names,
 // live toast, contrast, focus ring, the title emoji and reduced motion.
-const { test, openApp, addItem, card, cartRows, expect } = require("./helpers");
+const { test, openApp, openAppPaused, tap, tapAdd, tapAddItem, addItem, card, cartRows, expect } = require("./helpers");
 
 // WCAG contrast ratio of two "rgb(r, g, b)" strings.
 function contrast(a, b) {
@@ -58,7 +58,8 @@ test("the toast is a polite live region", async ({ page }) => {
 });
 
 test("secondary text and button labels meet 4.5:1 contrast, section titles are large text", async ({ page }) => {
-  await openApp(page);
+  // Paused clock: the "Added!" check below must not race the 700 ms reset
+  await openAppPaused(page);
   for (const sel of [".item-blurb", ".empty-hint"]) {
     const s = await style(page.locator(sel).first(), ["color"]);
     expect(contrast(s.color, "rgb(255, 255, 255)"), sel).toBeGreaterThanOrEqual(4.5);
@@ -73,12 +74,12 @@ test("secondary text and button labels meet 4.5:1 contrast, section titles are l
     expect(contrast(s.color, s["background-color"]), sel + " disabled").toBeGreaterThanOrEqual(4.5);
   }
 
-  await addItem(page, "Dragon", "Red");
+  await tapAddItem(page, "Dragon", "Red");
   const name = await style(page.locator(".cart-color-name").first(), ["color"]);
   expect(contrast(name.color, "rgb(255, 255, 255)"), ".cart-color-name").toBeGreaterThanOrEqual(4.5);
 
   // Enabled buttons: white label on every gradient stop (Add, Added!, Send)
-  await card(page, "T-Rex").getByRole("button", { name: "Red T-Rex" }).click();
+  await tap(page, '[aria-label="Red T-Rex"]');
   const addBtn = card(page, "T-Rex").locator(".item-add-btn");
   const checks = [[addBtn, "Add"], [page.locator("#sendBtn"), "Send"]];
   for (const [loc, label] of checks) {
@@ -88,7 +89,7 @@ test("secondary text and button labels meet 4.5:1 contrast, section titles are l
       expect(contrast(s.color, stop), `${label} on ${stop}`).toBeGreaterThanOrEqual(4.5);
     }
   }
-  await addBtn.click();
+  await tapAdd(page, "T-Rex");
   await expect(addBtn).toHaveClass(/added/);
   const added = await style(addBtn, ["color", "background-image"]);
   for (const stop of stops(added["background-image"])) {

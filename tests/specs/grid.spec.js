@@ -1,6 +1,6 @@
 // The render, state and ui areas: catalog cards, colour picks, the Add button's "Added!" moment, the
 // print list and the toast's timing. Phase 3 coverage tests (docs/overhaul-state.md).
-const { test, openApp, card, addItem, cartRows, expect } = require("./helpers");
+const { test, openApp, openAppPaused, tap, tapAddItem, card, addItem, cartRows, expect } = require("./helpers");
 
 const ITEMS = ["Dragon", "T-Rex", "Race Car", "Castle", "Robot", "Unicorn", "Rocket Ship", "Shark",
   "Mini Guitar", "Long-Neck Dino", "Octopus", "Chess Piece"];
@@ -38,14 +38,18 @@ test("picking a colour selects it on that card only, and a second pick replaces 
   await expect(shark).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
 });
 
-test("Add shows 'Added!' for a moment, then the card resets with no colour picked", async ({ page }) => {
-  await openApp(page);
+test("Add shows 'Added!' for 700 ms, then the card resets with no colour picked", async ({ page }) => {
+  await openAppPaused(page);
   const dragon = card(page, "Dragon");
-  await addItem(page, "Dragon", "Red");
+  await tapAddItem(page, "Dragon", "Red");
+  // The clock is paused, so the label cannot reset before these checks however slow the machine is
   await expect(dragon.locator(".item-add-btn")).toHaveText("Added! ✓");
   await expect(dragon.locator(".item-add-btn")).toHaveClass(/added/);
   await expect(dragon.locator(".item-add-btn")).toBeDisabled();
-  await expect(dragon.locator(".item-add-btn")).toHaveText("Add to Print List", { timeout: 3000 });
+  await page.clock.runFor(650);
+  await expect(dragon.locator(".item-add-btn")).toHaveText("Added! ✓");
+  await page.clock.runFor(100);
+  await expect(dragon.locator(".item-add-btn")).toHaveText("Add to Print List");
   await expect(dragon.locator(".item-add-btn")).not.toHaveClass(/added/);
   await expect(dragon.locator(".item-add-btn")).toBeDisabled();
   await expect(dragon.locator('.swatch-btn[aria-pressed="true"]')).toHaveCount(0);
@@ -93,23 +97,17 @@ test("removing a middle row keeps the rest in order; keyboard focus goes to the 
 });
 
 test("a toast stays for its own time, and a newer toast restarts the clock", async ({ page }) => {
-  const t0 = new Date("2026-01-01T00:00:00Z").getTime();
-  await page.clock.install({ time: t0 });
-  await openApp(page);
-  await page.clock.pauseAt(t0 + 60000);
+  await openAppPaused(page);
   const toast = page.locator("#toast");
-  // A paused clock also stops requestAnimationFrame, which Playwright's click waits on: click in the page
-  const tap = (sel) => page.evaluate((s) => document.querySelector(s).click(), sel);
-  await tap('[aria-label="Red Dragon"]');
-  await tap(".item-card .item-add-btn");
+  await tapAddItem(page, "Dragon", "Red");
   await expect(cartRows(page)).toHaveCount(1);
-  await tap("#sendBtn");
+  await tap(page, "#sendBtn");
   await expect(toast).toHaveClass(/show/);
   await expect(toast).toHaveText("Copied! Paste it into a text or email to Mimi.");
   await page.clock.runFor(3400);
   await expect(toast).toHaveClass(/show/);
 
-  await tap("#sendBtn");
+  await tap(page, "#sendBtn");
   await expect.poll(() => page.evaluate(() => window.__sent.clipboard.length)).toBe(2);
   await page.clock.runFor(200); // the first toast's 3.5 s are up, but the second one's are not
   await expect(toast).toHaveClass(/show/);
