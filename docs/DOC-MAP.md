@@ -25,7 +25,8 @@ after editing `index.html`). Everything lives in one file, so the Area column is
 | order | index.html | `buildOrderText` | 493-501 | Plain-text order message, with the optional note |
 | ui | index.html | `showToast` | 505-510 | Shows a toast for a while; one timer shared by all toasts |
 | order | index.html | `sendOrder` | 514-522 | Guard against a second tap while a send is in flight, then run `trySendOrder` |
-| order | index.html | `trySendOrder` | 524-556 | Share sheet, then SMS, then email, then clipboard, then a failure toast |
-| order | index.html | `orderSent` | 559-563 | Success toast and reveals "Start New Order" |
-| order | index.html | `startNewOrder` | 565-573 | Clears cart and note, scrolls to top |
-| boot | index.html | `sendBtn.addEventListener` | 575-579 | Wires the two bar buttons and does the first render |
+| order | index.html | `trySendOrder` | 524-559 | Share sheet, then SMS or email (copying the order too), then clipboard, then a failure toast |
+| order | index.html | `copyText` | 562-569 | Puts text on the clipboard; true on success, false if missing or refused |
+| order | index.html | `orderSent` | 572-576 | Success toast and reveals "Start New Order" |
+| order | index.html | `startNewOrder` | 578-586 | Clears cart and note, scrolls to top |
+| boot | index.html | `sendBtn.addEventListener` | 588-592 | Wires the two bar buttons and does the first render |

@@ -58,13 +58,17 @@ module.exports = [
   { id: "send-share-no-return", find: 'orderSent("Order shared! 🎉");\n        return;', replace: 'orderSent("Order shared! 🎉");' },
   { id: "send-share-no-title", find: "title: ORDER_TITLE, ", replace: "" },
   { id: "send-share-not-sent", find: 'orderSent("Order shared! 🎉");', replace: 'showToast("Order shared! 🎉");' },
-  { id: "send-link-not-sent", find: "if (link){\n      orderSent();", replace: "if (link){" },
+  { id: "send-link-not-sent", find: "const copied = copyText(text);\n      orderSent();", replace: "const copied = copyText(text);" },
   { id: "send-email-first", find: "const link = MIMI.phone ?", replace: "const link = MIMI.phone && !MIMI.email ?" },
   { id: "send-email-ignored", find: ": MIMI.email ? `mailto:", replace: ": false ? `mailto:" },
   { id: "send-sms-unencoded", find: "?&body=${encodeURIComponent(text)}", replace: "?&body=${text}" },
   { id: "send-mail-subject", find: "subject=${encodeURIComponent(ORDER_TITLE)}", replace: "subject=Order" },
   { id: "send-clip-not-sent", find: 'orderSent("Copied! Paste it into a text or email to " + MIMI.name + ".", 3500);', replace: 'showToast("Copied! Paste it into a text or email to " + MIMI.name + ".", 3500);' },
   { id: "send-fail-as-sent", find: "showToast(\"Couldn't send it from here", replace: "orderSent(\"Couldn't send it from here" },
+  { id: "send-link-no-copy", find: "const copied = copyText(text);", replace: "const copied = Promise.resolve(false);" },
+  { id: "send-link-copy-awaited", find: "const copied = copyText(text);\n      orderSent();\n      window.location.href = link;", replace: "const copied = await copyText(text);\n      orderSent();\n      window.location.href = link;" },
+  { id: "send-link-toast-always", find: "if (await copied) showToast(", replace: "await copied; showToast(" },
+  { id: "send-copy-always-true", find: "    } catch (err) {\n      return false;", replace: "    } catch (err) {\n      return true;" },
   { id: "send-flag-unset", find: "orderWasSent = true;", replace: "" },
 
   // order: start new order and boot
