@@ -542,16 +542,29 @@
       : MIMI.email ? `mailto:${MIMI.email}?subject=${encodeURIComponent(ORDER_TITLE)}&body=${encodeURIComponent(text)}`
       : "";
     if (link){
+      // The link may open nothing (no texting on a laptop, no mail app set up), so keep a copy to paste.
+      // Start the copy first but open the link straight away, while the tap still counts.
+      const copied = copyText(text);
       orderSent();
       window.location.href = link;
+      if (await copied) showToast("I copied your order too, just in case! 📋", 3500);
       return;
     }
 
+    if (await copyText(text)){
+      orderSent("Copied! Paste it into a text or email to " + MIMI.name + ".", 3500);
+    } else {
+      showToast("Couldn't send it from here. Show " + MIMI.name + " your print list instead!", 3500);
+    }
+  }
+
+  // Resolves true once the text is on the clipboard, false if there is no clipboard or it refused
+  async function copyText(text){
     try {
       await navigator.clipboard.writeText(text);
-      orderSent("Copied! Paste it into a text or email to " + MIMI.name + ".", 3500);
+      return true;
     } catch (err) {
-      showToast("Couldn't send it from here. Show " + MIMI.name + " your print list instead!", 3500);
+      return false;
     }
   }
 

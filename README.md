@@ -10,7 +10,7 @@ No backend, no accounts, no localStorage — everything lives in memory for the 
 2. Pick a filament color
 3. Add it to the print list (repeat for more items)
 4. Optionally add a note
-5. Tap **Send Order to Mimi** — this uses the device share sheet (`navigator.share`) if available, falls back to a pre-filled text message or email if configured below, and falls back to copying the order to the clipboard as a last resort.
+5. Tap **Send Order to Mimi** — this uses the device share sheet (`navigator.share`) if available, falls back to a pre-filled text message or email if configured below (copying the order to the clipboard too, in case that link opens nothing), and falls back to copying the order to the clipboard as a last resort.
 
 ## Configuring
 

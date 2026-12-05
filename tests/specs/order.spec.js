@@ -37,7 +37,7 @@ test("a share that fails (not a cancel) falls through to sms when a phone is set
   const sent = await page.evaluate(() => window.__sent);
   expect(sent.share).toHaveLength(1);
   expect(sent.nav[0]).toMatch(/^sms:/);
-  expect(sent.clipboard).toHaveLength(0);
+  expect(sent.clipboard).toEqual([HEAD + "• Castle (Gold)"]);
   await expect(page.locator("#newOrderBtn")).toBeVisible();
 });
 
@@ -94,8 +94,50 @@ test("with both a phone and an email set, sms wins and carries the full order te
   const m = nav[0].match(/^sms:\+15551234567\?&body=(.*)$/);
   expect(m).not.toBeNull();
   expect(decodeURIComponent(m[1])).toBe(HEAD + "• Rocket Ship (Purple)\n\nNote: need it by Saturday! & thanks #1");
-  expect(await page.evaluate(() => window.__sent.clipboard.length)).toBe(0);
+  expect(await page.evaluate(() => window.__sent.clipboard)).toEqual([HEAD + "• Rocket Ship (Purple)\n\nNote: need it by Saturday! & thanks #1"]);
   await expect(page.locator("#newOrderBtn")).toBeVisible();
+});
+
+// B5 (P2-8): the sms:/mailto: link may open nothing, so the order is copied as well
+for (const via of ["phone", "email"]) {
+  test(`B5: the ${via === "phone" ? "sms" : "email"} link also copies the order and says so`, async ({ page }) => {
+    await openApp(page, via === "phone" ? { phone: "+15551234567" } : { email: "mimi@example.com" });
+    await addItem(page, "Dragon", "Red");
+    await page.locator("#sendBtn").click();
+    await expect(page.locator("#toast")).toHaveText("I copied your order too, just in case! 📋");
+    const sent = await page.evaluate(() => window.__sent);
+    expect(sent.nav).toHaveLength(1);
+    expect(sent.clipboard).toEqual([HEAD + "• Dragon (Red)"]);
+  });
+}
+
+for (const clipboard of ["fail", "none"]) {
+  test(`B5: with the clipboard ${clipboard === "fail" ? "refusing" : "missing"}, the link still opens, counts as sent, and no copy toast shows`, async ({ page }) => {
+    await openApp(page, { phone: "+15551234567", clipboard });
+    await addItem(page, "Dragon", "Red");
+    await page.locator("#sendBtn").click();
+    await expect.poll(() => page.evaluate(() => window.__sent.nav.length)).toBe(1);
+    await expect(page.locator("#newOrderBtn")).toBeVisible();
+    await page.waitForTimeout(200);
+    // Read it once: a retrying not.toHaveClass would pass as soon as a wrong toast timed out
+    expect(await page.locator("#toast").getAttribute("class")).not.toMatch(/show/);
+  });
+}
+
+test("B5: a slow clipboard does not hold up the link, and the copy toast waits for the copy", async ({ page }) => {
+  await openApp(page, { email: "mimi@example.com" });
+  await page.evaluate(() => {
+    window.__finishCopy = null;
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: (t) => { window.__sent.clipboard.push(t); return new Promise((res) => { window.__finishCopy = res; }); },
+    } });
+  });
+  await addItem(page, "Dragon", "Red");
+  await page.locator("#sendBtn").click();
+  await expect.poll(() => page.evaluate(() => window.__sent.nav.length)).toBe(1);
+  await expect(page.locator("#toast")).not.toHaveClass(/show/);
+  await page.evaluate(() => window.__finishCopy());
+  await expect(page.locator("#toast")).toHaveText("I copied your order too, just in case! 📋");
 });
 
 test("the email link carries the subject and the full order text", async ({ page }) => {
