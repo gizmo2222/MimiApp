@@ -82,8 +82,39 @@ async function addItem(page, itemName, colorName) {
   await card(page, itemName).getByRole("button", { name: "Add to Print List" }).click();
 }
 
+/**
+ * Open the app with Playwright's fake clock, then pause it, so the 700 ms "Added!" reset and the toast
+ * timers fire only on page.clock.runFor(ms). Tests that check a short-lived state use this instead of
+ * racing the real timer, which a loaded machine can lose.
+ */
+async function openAppPaused(page, opts) {
+  const t0 = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: t0 });
+  await openApp(page, opts);
+  await page.clock.pauseAt(t0 + 60000);
+}
+
+/** Click in the page: a paused clock also stops requestAnimationFrame, which Playwright's click waits on. */
+function tap(page, selector) {
+  return page.evaluate((s) => document.querySelector(s).click(), selector);
+}
+
+/** Press a card's Add in the page (for a paused clock). */
+function tapAdd(page, itemName) {
+  return page.evaluate((item) => {
+    const cards = [...document.querySelectorAll(".item-card")];
+    cards.find((c) => c.querySelector(".item-name").textContent === item).querySelector(".item-add-btn").click();
+  }, itemName);
+}
+
+/** addItem for a paused clock: pick the colour and press that card's Add, both in the page. */
+async function tapAddItem(page, itemName, colorName) {
+  await tap(page, `[aria-label="${colorName} ${itemName}"]`);
+  await tapAdd(page, itemName);
+}
+
 function cartRows(page) {
   return page.locator("#cart .cart-row");
 }
 
-module.exports = { test, openApp, card, addItem, cartRows, expect };
+module.exports = { test, openApp, openAppPaused, tap, tapAdd, tapAddItem, card, addItem, cartRows, expect };

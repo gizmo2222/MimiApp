@@ -1,5 +1,5 @@
 // Regression tests for render and state findings (docs/overhaul-findings.md).
-const { test, openApp, card, addItem, cartRows, expect } = require("./helpers");
+const { test, openApp, openAppPaused, tap, tapAddItem, card, addItem, cartRows, expect } = require("./helpers");
 
 test("P2-1: a double-tap on a print-list ✕ removes only that item", async ({ page }) => {
   await openApp(page);
@@ -23,23 +23,24 @@ test("P2-1: two deliberate taps a moment apart still remove two items", async ({
 });
 
 test("P2-2: a colour picked on the same card right after Add is kept", async ({ page }) => {
-  await openApp(page);
-  await addItem(page, "Dragon", "Red");
-  await page.getByRole("button", { name: "Blue Dragon", exact: true }).click();
-  await page.waitForTimeout(900);
+  await openAppPaused(page);
+  await tapAddItem(page, "Dragon", "Red");
+  await tap(page, '[aria-label="Blue Dragon"]'); // inside the 700 ms, since the clock is paused
+  await expect(card(page, "Dragon").locator(".item-add-btn")).toHaveText("Added! ✓");
+  await page.clock.runFor(700);
   await expect(page.getByRole("button", { name: "Blue Dragon", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(card(page, "Dragon").getByRole("button", { name: /Add to Print List/ })).toBeEnabled();
 });
 
 test("P2-3: picking on another card right after Add does not re-open Add for a duplicate", async ({ page }) => {
-  await openApp(page);
-  await addItem(page, "Dragon", "Red");
-  await page.getByRole("button", { name: "Blue Shark", exact: true }).click();
+  await openAppPaused(page);
+  await tapAddItem(page, "Dragon", "Red");
+  await tap(page, '[aria-label="Blue Shark"]');
   const dragon = card(page, "Dragon");
-  // Checked at once, not retried: the 700 ms reset would hide the bug
-  expect(await dragon.locator(".item-add-btn").isDisabled()).toBe(true);
-  expect(await dragon.locator(".item-add-btn").textContent()).toContain("Added!");
-  await page.waitForTimeout(900);
+  // The clock is paused, so the 700 ms reset cannot hide the bug before these checks
+  await expect(dragon.locator(".item-add-btn")).toHaveText("Added! ✓");
+  await expect(dragon.locator(".item-add-btn")).toBeDisabled();
+  await page.clock.runFor(700);
   await expect(cartRows(page)).toHaveCount(1);
   await expect(dragon.locator(".item-add-btn")).toBeDisabled();
   await expect(dragon.locator(".item-add-btn")).toHaveText("Add to Print List");
