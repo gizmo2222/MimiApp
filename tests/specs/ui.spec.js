@@ -123,6 +123,23 @@ test("a white swatch has a ring that shows on the white card", async ({ page }) 
   expect(contrast(ring, "rgb(255, 255, 255)")).toBeGreaterThanOrEqual(3);
 });
 
+test("each swatch's dot is painted in its filament colour", async ({ page }) => {
+  await openApp(page);
+  // Compare against COLORS itself, normalised by the browser, so a config edit needs no test edit
+  const pairs = await page.evaluate(() => COLORS.map((c) => {
+    const probe = document.createElement("span");
+    probe.style.background = c.hex;
+    document.body.appendChild(probe);
+    const want = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const btn = [...document.querySelectorAll(".item-card")][0]
+      .querySelector(`.swatch-btn[aria-label^="${c.name} "]`);
+    return { name: c.name, want, got: getComputedStyle(btn.querySelector(".dot")).backgroundColor };
+  }));
+  expect(pairs.length).toBeGreaterThan(1);
+  for (const p of pairs) expect(p.got, p.name).toBe(p.want);
+});
+
 test("keyboard focus shows a 3px ring on buttons", async ({ page }) => {
   await openApp(page);
   await page.keyboard.press("Tab");
