@@ -1,6 +1,6 @@
 // Accessibility and polish from overhaul phase 6 (docs/overhaul-findings.md, P6 rows): headings, names,
 // live toast, contrast, focus ring, the title emoji and reduced motion.
-const { test, openApp, openAppPaused, tap, tapAdd, tapAddItem, addItem, card, cartRows, expect } = require("./helpers");
+const { test, openApp, openAppPaused, tap, tapAdd, tapAddItem, addItem, card, cartRows, confirmNewOrder, expect } = require("./helpers");
 
 // WCAG contrast ratio of two "rgb(r, g, b)" strings.
 function contrast(a, b) {
@@ -97,6 +97,23 @@ test("secondary text and button labels meet 4.5:1 contrast, section titles are l
   }
 });
 
+test("B8: the confirm box's buttons meet 4.5:1 and are at least 44px tall", async ({ page }) => {
+  await openApp(page);
+  await addItem(page, "Dragon", "Red");
+  await page.locator("#sendBtn").click();
+  await page.locator("#newOrderBtn").click();
+  const keep = await style(page.locator("#keepBtn"), ["color", "background-color"]);
+  expect(contrast(keep.color, keep["background-color"]), "No, keep it").toBeGreaterThanOrEqual(4.5);
+  const yes = await style(page.locator("#clearBtn"), ["color", "background-image"]);
+  expect(stops(yes["background-image"]).length).toBeGreaterThanOrEqual(2);
+  for (const stop of stops(yes["background-image"])) {
+    expect(contrast(yes.color, stop), `Yes on ${stop}`).toBeGreaterThanOrEqual(4.5);
+  }
+  for (const sel of ["#keepBtn", "#clearBtn"]) {
+    expect((await page.locator(sel).boundingBox()).height, sel).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test("a white swatch has a ring that shows on the white card", async ({ page }) => {
   await openApp(page);
   const dot = card(page, "Dragon").getByRole("button", { name: "White Dragon" }).locator(".dot");
@@ -124,7 +141,8 @@ async function scrollAfterNewOrder(page) {
   await expect(page.locator("#newOrderBtn")).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  return page.evaluate(() => { document.getElementById("newOrderBtn").click(); return window.scrollY; });
+  await page.locator("#newOrderBtn").click();
+  return page.evaluate(() => { document.getElementById("clearBtn").click(); return window.scrollY; });
 }
 
 test("with reduced motion, Start New Order jumps to the top and nothing animates", async ({ page }) => {
@@ -158,7 +176,7 @@ test("B6: Send shows the print count, singular and plural, and goes back to 'Sen
   await page.getByRole("button", { name: "Remove Dragon (Blue)" }).click();
   await expect(send).toHaveAccessibleName("Send 2 prints to Mimi");
   await send.click();
-  await page.locator("#newOrderBtn").click();
+  await confirmNewOrder(page);
   await expect(send).toHaveAccessibleName("Send Order to Mimi");
 });
 

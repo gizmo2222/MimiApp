@@ -90,5 +90,10 @@ test("P2-5: removing the last row and Start New Order keep focus on the page, no
   await page.locator("#sendBtn").click();
   await page.getByRole("button", { name: "Start New Order" }).focus();
   await page.keyboard.press("Enter");
+  // B8: the confirm box opens on "No, keep it"; Tab to "Yes, start fresh" and press it
+  await expect(page.getByRole("button", { name: "No, keep it" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeHidden();
   expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
 });

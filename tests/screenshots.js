@@ -48,6 +48,12 @@ const STATES = [
     await p.locator("#sendBtn").click();
     await p.waitForTimeout(300);
   } },
+  { name: "9-confirm-new-order", clipboard: "ok", run: async (p) => {
+    await add(p, "Dragon", "Red");
+    await p.locator("#sendBtn").click();
+    await p.locator("#newOrderBtn").click();
+    await p.waitForTimeout(300);
+  } },
   { name: "8-keyboard-focus", run: async (p) => {
     await p.keyboard.press("Tab");
     await p.keyboard.press("Tab");

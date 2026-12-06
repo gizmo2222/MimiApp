@@ -83,7 +83,17 @@ module.exports = [
   { id: "new-keeps-note", find: 'noteEl.value = "";', replace: "" },
   { id: "new-keeps-cart", find: "    cart = [];\n    noteEl.value", replace: "    noteEl.value" },
   { id: "new-no-focus", find: 'gridEl.querySelector(".swatch-btn").focus({ preventScroll: true });', replace: "" },
-  { id: "new-not-wired", find: 'newOrderBtn.addEventListener("click", startNewOrder);', replace: "" },
+  { id: "new-not-wired", find: 'newOrderBtn.addEventListener("click", askNewOrder);', replace: "" },
+  // B8: Start New Order asks first
+  { id: "confirm-skipped", find: 'newOrderBtn.addEventListener("click", askNewOrder);', replace: 'newOrderBtn.addEventListener("click", startNewOrder);' },
+  { id: "confirm-yes-not-wired", find: 'document.getElementById("clearBtn").addEventListener("click", startNewOrder);', replace: "" },
+  { id: "confirm-no-not-wired", find: 'document.getElementById("keepBtn").addEventListener("click", () => confirmNew.close());', replace: "" },
+  { id: "confirm-backdrop-ignored", find: "if (e.target === confirmNew) confirmNew.close();", replace: "" },
+  { id: "confirm-any-tap-closes", find: "if (e.target === confirmNew) confirmNew.close();", replace: "confirmNew.close();" },
+  { id: "confirm-stays-open", find: "    confirmNew.close();\n    cart = [];", replace: "    cart = [];" },
+  { id: "confirm-not-modal", find: "confirmNew.showModal();", replace: "confirmNew.show();" },
+  { id: "confirm-no-autofocus", find: 'type="button" autofocus>', replace: 'type="button">', equivalent: true, note: "Chromium focuses the first button anyway; autofocus pins No for other browsers" },
+  { id: "confirm-keep-faint", find: "color:var(--btn-purple); border:3px solid var(--btn-purple);", replace: "color:var(--purple); border:3px solid var(--purple);" },
   { id: "new-no-scroll", find: 'window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });', replace: "" },
   // ui (phase 6): accessibility and polish
   { id: "ui-h2-to-div", find: '<h2 class="section-title">1. Choose your prints</h2>', replace: '<div class="section-title">1. Choose your prints</div>' },

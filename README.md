@@ -11,6 +11,7 @@ No backend, no accounts, no localStorage — everything lives in memory for the 
 3. Add it to the print list (repeat for more items)
 4. Optionally add a note
 5. Tap **Send Order to Mimi** (it shows the count, e.g. "Send 3 prints to Mimi") — this uses the device share sheet (`navigator.share`) if available, falls back to a pre-filled text message or email if configured below (copying the order to the clipboard too, in case that link opens nothing), and falls back to copying the order to the clipboard as a last resort. After a send the button reads "Sent to Mimi! ✓" and stays off until a print is added or removed, so a second tap can't send the same list twice.
+6. Tap **Start New Order** to clear the list and note for the next order. It asks first ("Start a new order?"), so one stray tap can't wipe a list.
 
 ## Configuring
 
