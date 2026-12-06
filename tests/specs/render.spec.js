@@ -70,6 +70,45 @@ test("P2-4: focus stays on the card after Add resets", async ({ page }) => {
   expect(inDragonCard).toBe(true);
 });
 
+test("B9: a pick or Add updates its card in place; no card or button in the grid is replaced", async ({ page }) => {
+  await openAppPaused(page);
+  // Keep the boot-time nodes; a rebuilt grid would hand back new objects
+  await page.evaluate(() => { window.__gridNodes = Array.from(document.querySelectorAll("#grid .item-card, #grid button")); });
+  const sameNodes = () => page.evaluate(() => {
+    const now = Array.from(document.querySelectorAll("#grid .item-card, #grid button"));
+    return now.length === window.__gridNodes.length && now.every((n, i) => n === window.__gridNodes[i]);
+  });
+  await tap(page, '[aria-label="Blue Shark"]');
+  await expect(page.getByRole("button", { name: "Blue Shark", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(await sameNodes()).toBe(true);
+  await tapAddItem(page, "Dragon", "Red");
+  await expect(card(page, "Dragon").locator(".item-add-btn")).toHaveText("Added! ✓");
+  expect(await sameNodes()).toBe(true);
+  await page.clock.runFor(700);
+  await expect(card(page, "Dragon").locator(".item-add-btn")).toHaveText("Add to Print List");
+  expect(await sameNodes()).toBe(true);
+  // The other card's pick is untouched by the Dragon's Add and reset
+  await expect(page.getByRole("button", { name: "Blue Shark", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("B9: Add from the keyboard moves focus to the picked swatch, which keeps it after the reset", async ({ page }) => {
+  await openAppPaused(page);
+  const blue = page.getByRole("button", { name: "Blue Dragon", exact: true }); // not the first swatch
+  await blue.focus();
+  await page.keyboard.press("Enter");
+  await expect(blue).toBeFocused();
+  const add = card(page, "Dragon").locator(".item-add-btn");
+  await add.focus();
+  await page.keyboard.press("Enter");
+  await expect(add).toBeDisabled();
+  await expect(blue).toBeFocused();
+  await page.clock.runFor(700);
+  await expect(blue).toHaveAttribute("aria-pressed", "false");
+  await expect(blue).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Purple Dragon", exact: true })).toBeFocused();
+});
+
 test("P2-5: removing a row by keyboard moves focus to the next row's ✕", async ({ page }) => {
   await openApp(page);
   await addItem(page, "Dragon", "Red");

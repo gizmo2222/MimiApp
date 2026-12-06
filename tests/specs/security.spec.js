@@ -1,10 +1,10 @@
 // Phase 4 (security) regressions.
 const { test, openApp, cartRows, expect } = require("./helpers");
 
-// An id Nick types by hand with a quote in it (P4-8): the focus lookup after a re-render must not throw.
+// An id Nick types by hand with a quote in it (P4-8) must not break a pick, keyboard focus or Add.
 const edit = [['{ id: "dragon",', `{ id: 'dra"gon',`]];
 
-test("P4-8: a quote in an item id keeps keyboard focus on a re-render and lets Add finish", async ({ page }) => {
+test("P4-8: a quote in an item id keeps keyboard focus after a pick and lets Add finish", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await openApp(page, { edit });

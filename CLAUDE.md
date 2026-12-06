@@ -75,8 +75,8 @@ colour on two cards, add both, remove one, add a note, press Send, then Start Ne
 ## Configure
 
 The top of the `<script>` block: `MIMI` (recipient), `ORDER_TITLE` (share title and email subject), `CATALOG`
-(items) and `COLORS` (filaments). See the [README](README.md). Ids go through `CSS.escape` in the focus lookup, so
-any id is safe; names and emoji are written into `innerHTML`, so keep them plain text (no `<`).
+(items) and `COLORS` (filaments). See the [README](README.md). Ids are only used as object keys, so any id is
+safe; names and emoji are written into `innerHTML`, so keep them plain text (no `<`).
 
 ## Areas
 
@@ -94,8 +94,8 @@ The check only looks at each row's first line: after a function grows or shrinks
 | style | `<style>` | Palette, catalog grid, cards, swatches, print list, send bar, toast |
 | markup | `<body>` | Header, the three numbered steps, send bar, the Start New Order confirm box, toast element |
 | config | top of `<script>` | `MIMI`, `CATALOG`, `COLORS` |
-| state | `cart`, `cardColorSelection`, `justAdded`, `orderWasSent`, `lastRemoveAt`, `sendLocked` | In-memory cart, the colour picked on each card, the cards showing "Added!", whether the listed order went out, the last ✕ tap, whether Send is locked after a send |
-| render | `renderGrid`, `renderCart`, `renderSendBtn` | Rebuild the catalog and the print list from state |
+| state | `cart`, `cardColorSelection`, `justAdded`, `orderWasSent`, `lastRemoveAt`, `sendLocked`, `cardEls` | In-memory cart, the colour picked on each card, the cards showing "Added!", whether the listed order went out, the last ✕ tap, whether Send is locked after a send, each card's elements |
+| render | `renderGrid`, `updateCard`, `renderCart`, `renderSendBtn` | Build the catalog once and update one card per pick or Add; rebuild the print list from state |
 | order | `buildOrderText`, `sendOrder`, `trySendOrder`, `orderSent`, `askNewOrder`, `startNewOrder` | Make the message, send it, ask, reset |
 | ui | `showToast` | Toast messages (`#toast` is a polite live region) |
 | boot | last lines of `<script>` | Wire the two bar buttons, first render |
@@ -103,8 +103,9 @@ The check only looks at each row's first line: after a function grows or shrinks
 ## Behaviour the tests pin down
 
 Read these before changing the render or send code; each came from a bug fixed in the overhaul.
-- `renderGrid` rebuilds all twelve cards on every pick and Add, then puts focus back on the element with the
-  same `data-focus-key`. Patching one card in place instead is deferred (P5-11).
+- `renderGrid` builds the twelve cards once, at boot; a pick, Add or the 700 ms reset runs `updateCard` on that
+  card only, so no button is replaced and focus stays put. When the focused Add turns disabled ("Added!"),
+  focus moves to that card's picked swatch first.
 - After Add, the card shows "Added!" for 700 ms from `justAdded`; a colour picked meanwhile is kept.
 - A ✕ within 400 ms of the last one is ignored (a double-tap is two clicks); focus moves to the next row's ✕,
   else the previous one, else the empty-list hint.
