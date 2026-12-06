@@ -79,7 +79,8 @@ test("a second tap on Send while a slow clipboard write is still running copies 
   await expect(page.locator("#toast")).toContainText("Copied!");
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => window.__sent.clipboard.length)).toBe(1);
-  // Once the write is done, Send works again
+  // Once the write is done the order counts as sent (B7 locks Send); a changed list goes out again
+  await addItem(page, "Robot", "Blue");
   await page.locator("#sendBtn").click();
   await expect.poll(() => page.evaluate(() => window.__sent.clipboard.length)).toBe(2);
 });
