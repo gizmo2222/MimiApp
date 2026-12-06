@@ -4,11 +4,11 @@
 module.exports = [
   // render: catalog cards and colour picks
   { id: "grid-border", find: 'card.style.borderColor = selectedColor ? selectedColor.hex : "transparent";', replace: 'card.style.borderColor = "transparent";' },
-  { id: "grid-selected-class", find: '(selectedColorId === color.id ? " selected" : "")', replace: '""' },
-  { id: "grid-aria-pressed", find: 'selectedColorId === color.id ? "true" : "false"', replace: '"false"' },
+  { id: "grid-selected-class", find: 'swatches[color.id].classList.toggle("selected", picked);', replace: 'swatches[color.id].classList.toggle("selected", false);' },
+  { id: "grid-aria-pressed", find: 'picked ? "true" : "false"', replace: '"false"' },
   { id: "grid-pick-ignored", find: "cardColorSelection[item.id] = color.id;", replace: "" },
-  { id: "grid-add-not-locked", find: "addBtn.disabled = added || !selectedColor;", replace: "addBtn.disabled = !selectedColor;" },
-  { id: "grid-add-without-colour", find: "addBtn.disabled = added || !selectedColor;", replace: "addBtn.disabled = added;" },
+  { id: "grid-add-not-locked", find: "const disabled = added || !selectedColor;", replace: "const disabled = !selectedColor;" },
+  { id: "grid-add-without-colour", find: "const disabled = added || !selectedColor;", replace: "const disabled = added;" },
   { id: "grid-added-text", find: 'added ? "Added! ✓" : "Add to Print List"', replace: '"Add to Print List"' },
   { id: "grid-reset-drops-new-pick", find: "if (cardColorSelection[item.id] === justAdded[item.id]) delete", replace: "delete" },
   { id: "grid-reset-keeps-pick", find: "if (cardColorSelection[item.id] === justAdded[item.id]) delete cardColorSelection[item.id];", replace: "" },
@@ -16,13 +16,15 @@ module.exports = [
   { id: "grid-reset-never", find: "}, 700);", replace: "}, 70000);" },
   { id: "grid-justadded-unset", find: "justAdded[item.id] = selectedColor.id;", replace: "" },
   { id: "grid-add-wrong-colour", find: "cart.push({ item, color: selectedColor });", replace: "cart.push({ item, color: COLORS[0] });" },
-  { id: "grid-add-no-cart-render", find: "renderCart();\n        renderGrid();", replace: "renderGrid();" },
-  { id: "grid-focus-key-lost", find: "active && gridEl.contains(active) ? active.dataset.focusKey : null", replace: "null" },
-  { id: "grid-focus-key-unescaped", find: "${CSS.escape(focusKey)}", replace: "${focusKey}" },
-  { id: "grid-focus-not-restored", find: "if (target) target.focus({ preventScroll: true });", replace: "" },
-  { id: "grid-focus-disabled-btn", find: "const target = el && !el.disabled ? el", replace: "const target = el ? el" },
-  { id: "grid-focus-no-fallback", find: 'el && !el.disabled ? el : card && card.querySelector(".swatch-btn.selected");', replace: 'el && !el.disabled ? el : null;' },
-
+  { id: "grid-add-no-cart-render", find: "renderCart();\n        updateCard(item);", replace: "updateCard(item);" },
+  // B9: a pick, Add and the reset update only their own card, in place
+  { id: "grid-pick-no-update", find: "cardColorSelection[item.id] = color.id;\n          updateCard(item);", replace: "cardColorSelection[item.id] = color.id;" },
+  { id: "grid-pick-rebuilds", find: "cardColorSelection[item.id] = color.id;\n          updateCard(item);", replace: "cardColorSelection[item.id] = color.id;\n          renderGrid();" },
+  { id: "grid-add-no-update", find: "renderCart();\n        updateCard(item);", replace: "renderCart();" },
+  { id: "grid-add-rebuilds", find: "renderCart();\n        updateCard(item);", replace: "renderCart();\n        renderGrid();" },
+  { id: "grid-reset-no-update", find: "delete justAdded[item.id];\n          updateCard(item);", replace: "delete justAdded[item.id];" },
+  { id: "grid-focus-not-moved", find: "if (disabled && document.activeElement === addBtn) swatches[selectedColorId].focus({ preventScroll: true });", replace: "" },
+  { id: "grid-focus-first-swatch", find: "swatches[selectedColorId].focus({ preventScroll: true });", replace: "swatches[COLORS[0].id].focus({ preventScroll: true });" },
   // render: print list
   { id: "cart-sent-flag-kept", find: "if (cart.length === 0) orderWasSent = false;", replace: "" },
   { id: "cart-new-order-hidden", find: "newOrderBtn.hidden = !orderWasSent;", replace: "newOrderBtn.hidden = true;" },

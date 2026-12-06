@@ -406,18 +406,15 @@
   const newOrderBtn = document.getElementById("newOrderBtn");
   const confirmNew = document.getElementById("confirmNew");
 
+  const cardEls = {};            // itemId -> { card, swatches: colorId -> button, addBtn }, built once
+
+  // Builds the twelve cards once, at boot. A pick or Add then updates only its own card (updateCard),
+  // so the other cards' buttons, and the focused one, are never replaced
   function renderGrid(){
-    // Rebuilding the grid destroys the focused button; remember it so keyboard users keep their place
-    const active = document.activeElement;
-    const focusKey = active && gridEl.contains(active) ? active.dataset.focusKey : null;
     gridEl.innerHTML = "";
     CATALOG.forEach(item => {
-      const selectedColorId = cardColorSelection[item.id];
-      const selectedColor = COLORS.find(c => c.id === selectedColorId);
-
       const card = document.createElement("div");
       card.className = "item-card";
-      card.style.borderColor = selectedColor ? selectedColor.hex : "transparent";
 
       const top = document.createElement("div");
       top.className = "item-top";
@@ -434,18 +431,18 @@
       colorsRow.className = "item-colors";
       colorsRow.setAttribute("role", "group");
       colorsRow.setAttribute("aria-label", `Colors for ${item.name}`);
+      const swatches = {};
       COLORS.forEach(color => {
         const swatch = document.createElement("button");
         swatch.type = "button";
-        swatch.className = "swatch-btn" + (selectedColorId === color.id ? " selected" : "");
+        swatch.className = "swatch-btn";
         swatch.setAttribute("aria-label", `${color.name} ${item.name}`);
-        swatch.setAttribute("aria-pressed", selectedColorId === color.id ? "true" : "false");
-        swatch.dataset.focusKey = `swatch:${item.id}:${color.id}`;
         swatch.innerHTML = `<span class="dot" style="background:${color.hex}"></span>`;
         swatch.addEventListener("click", () => {
           cardColorSelection[item.id] = color.id;
-          renderGrid();
+          updateCard(item);
         });
+        swatches[color.id] = swatch;
         colorsRow.appendChild(swatch);
       });
       card.appendChild(colorsRow);
@@ -453,39 +450,48 @@
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = "item-add-btn";
-      addBtn.dataset.focusKey = `add:${item.id}`;
-      // "Added!" lives in state, not just on this button, so another card's re-render keeps it
-      const added = item.id in justAdded;
-      addBtn.textContent = added ? "Added! ✓" : "Add to Print List";
-      addBtn.classList.toggle("added", added);
-      addBtn.disabled = added || !selectedColor;
       addBtn.addEventListener("click", () => {
+        const selectedColor = COLORS.find(c => c.id === cardColorSelection[item.id]);
         cart.push({ item, color: selectedColor });
         sendLocked = false;
         justAdded[item.id] = selectedColor.id;
         renderCart();
-        renderGrid();
+        updateCard(item);
         setTimeout(() => {
           // Reset the card, but keep a colour picked after Add
           if (cardColorSelection[item.id] === justAdded[item.id]) delete cardColorSelection[item.id];
           delete justAdded[item.id];
-          renderGrid();
+          updateCard(item);
         }, 700);
       });
       card.appendChild(addBtn);
 
+      cardEls[item.id] = { card, swatches, addBtn };
+      updateCard(item);
       gridEl.appendChild(card);
     });
+  }
 
-    // CSS.escape: a quote in a CATALOG or COLORS id would otherwise make the selector throw
-    if (focusKey){
-      const el = gridEl.querySelector(`[data-focus-key="${CSS.escape(focusKey)}"]`);
-      const card = el && el.closest(".item-card");
-      // A disabled button can't hold focus: fall back to the card's picked swatch. A disabled Add
-      // with nothing picked is never focused, so a picked swatch always exists here
-      const target = el && !el.disabled ? el : card && card.querySelector(".swatch-btn.selected");
-      if (target) target.focus({ preventScroll: true });
-    }
+  // Sets one card's border, swatches and Add button from cardColorSelection and justAdded
+  function updateCard(item){
+    const { card, swatches, addBtn } = cardEls[item.id];
+    const selectedColorId = cardColorSelection[item.id];
+    const selectedColor = COLORS.find(c => c.id === selectedColorId);
+    card.style.borderColor = selectedColor ? selectedColor.hex : "transparent";
+    COLORS.forEach(color => {
+      const picked = selectedColorId === color.id;
+      swatches[color.id].classList.toggle("selected", picked);
+      swatches[color.id].setAttribute("aria-pressed", picked ? "true" : "false");
+    });
+    // "Added!" lives in state, not just on this button, so the 700 ms reset knows what to undo
+    const added = item.id in justAdded;
+    addBtn.textContent = added ? "Added! ✓" : "Add to Print List";
+    addBtn.classList.toggle("added", added);
+    const disabled = added || !selectedColor;
+    // A disabled button drops focus to <body>: move a keyboard user to the picked swatch first.
+    // A focused Add always has a colour picked (it was enabled), so the swatch exists
+    if (disabled && document.activeElement === addBtn) swatches[selectedColorId].focus({ preventScroll: true });
+    addBtn.disabled = disabled;
   }
 
   function renderCart(){
