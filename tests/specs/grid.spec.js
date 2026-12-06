@@ -49,7 +49,7 @@ test("Add shows 'Added!' for 700 ms, then the card resets with no colour picked"
   await page.clock.runFor(650);
   await expect(dragon.locator(".item-add-btn")).toHaveText("Added! ✓");
   await page.clock.runFor(100);
-  await expect(dragon.locator(".item-add-btn")).toHaveText("Add to Print List");
+  await expect(dragon.locator(".item-add-btn")).toHaveText("Pick a color first");
   await expect(dragon.locator(".item-add-btn")).not.toHaveClass(/added/);
   await expect(dragon.locator(".item-add-btn")).toBeDisabled();
   await expect(dragon.locator('.swatch-btn[aria-pressed="true"]')).toHaveCount(0);

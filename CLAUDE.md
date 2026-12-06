@@ -76,7 +76,7 @@ colour on two cards, add both, remove one, add a note, press Send, then Start Ne
 
 The top of the `<script>` block: `MIMI` (recipient), `ORDER_TITLE` (share title and email subject), `CATALOG`
 (items) and `COLORS` (filaments). See the [README](README.md). Ids are only used as object keys, so any id is
-safe; names and emoji are written into `innerHTML`, so keep them plain text (no `<`).
+safe; names, blurbs and emoji are written with `textContent`, so `<` and `&` show as plain text.
 
 ## Areas
 

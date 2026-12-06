@@ -418,13 +418,19 @@
 
       const top = document.createElement("div");
       top.className = "item-top";
-      top.innerHTML = `
-        <span class="item-emoji" aria-hidden="true">${item.emoji}</span>
-        <div>
-          <div class="item-name">${item.name}</div>
-          <div class="item-blurb">${item.blurb}</div>
-        </div>
-      `;
+      const emojiEl = document.createElement("span");
+      emojiEl.className = "item-emoji";
+      emojiEl.setAttribute("aria-hidden", "true");
+      emojiEl.textContent = item.emoji;
+      const textWrap = document.createElement("div");
+      const nameEl = document.createElement("div");
+      nameEl.className = "item-name";
+      nameEl.textContent = item.name;
+      const blurbEl = document.createElement("div");
+      blurbEl.className = "item-blurb";
+      blurbEl.textContent = item.blurb;
+      textWrap.append(nameEl, blurbEl);
+      top.append(emojiEl, textWrap);
       card.appendChild(top);
 
       const colorsRow = document.createElement("div");
@@ -437,7 +443,10 @@
         swatch.type = "button";
         swatch.className = "swatch-btn";
         swatch.setAttribute("aria-label", `${color.name} ${item.name}`);
-        swatch.innerHTML = `<span class="dot" style="background:${color.hex}"></span>`;
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.background = color.hex;
+        swatch.appendChild(dot);
         swatch.addEventListener("click", () => {
           cardColorSelection[item.id] = color.id;
           updateCard(item);
@@ -485,7 +494,7 @@
     });
     // "Added!" lives in state, not just on this button, so the 700 ms reset knows what to undo
     const added = item.id in justAdded;
-    addBtn.textContent = added ? "Added! ✓" : "Add to Print List";
+    addBtn.textContent = added ? "Added! ✓" : selectedColor ? "Add to Print List" : "Pick a color first";
     addBtn.classList.toggle("added", added);
     const disabled = added || !selectedColor;
     // A disabled button drops focus to <body>: move a keyboard user to the picked swatch first.
@@ -508,11 +517,21 @@
     cart.forEach((entry, idx) => {
       const row = document.createElement("div");
       row.className = "cart-row";
-      row.innerHTML = `
-        <span class="cart-emoji" aria-hidden="true">${entry.item.emoji}</span>
-        <span class="cart-swatch" aria-hidden="true" style="background:${entry.color.hex}"></span>
-        <span class="cart-text">${entry.item.name} <span class="cart-color-name">— ${entry.color.name}</span></span>
-      `;
+      const emojiEl = document.createElement("span");
+      emojiEl.className = "cart-emoji";
+      emojiEl.setAttribute("aria-hidden", "true");
+      emojiEl.textContent = entry.item.emoji;
+      const swatchEl = document.createElement("span");
+      swatchEl.className = "cart-swatch";
+      swatchEl.setAttribute("aria-hidden", "true");
+      swatchEl.style.background = entry.color.hex;
+      const textEl = document.createElement("span");
+      textEl.className = "cart-text";
+      const colorNameEl = document.createElement("span");
+      colorNameEl.className = "cart-color-name";
+      colorNameEl.textContent = `— ${entry.color.name}`;
+      textEl.append(`${entry.item.name} `, colorNameEl);
+      row.append(emojiEl, swatchEl, textEl);
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
       removeBtn.className = "remove-btn";

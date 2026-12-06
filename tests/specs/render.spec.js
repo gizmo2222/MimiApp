@@ -43,7 +43,7 @@ test("P2-3: picking on another card right after Add does not re-open Add for a d
   await page.clock.runFor(700);
   await expect(cartRows(page)).toHaveCount(1);
   await expect(dragon.locator(".item-add-btn")).toBeDisabled();
-  await expect(dragon.locator(".item-add-btn")).toHaveText("Add to Print List");
+  await expect(dragon.locator(".item-add-btn")).toHaveText("Pick a color first");
 });
 
 test("P2-4: keyboard focus stays on the swatch after picking it", async ({ page }) => {
@@ -85,7 +85,7 @@ test("B9: a pick or Add updates its card in place; no card or button in the grid
   await expect(card(page, "Dragon").locator(".item-add-btn")).toHaveText("Added! ✓");
   expect(await sameNodes()).toBe(true);
   await page.clock.runFor(700);
-  await expect(card(page, "Dragon").locator(".item-add-btn")).toHaveText("Add to Print List");
+  await expect(card(page, "Dragon").locator(".item-add-btn")).toHaveText("Pick a color first");
   expect(await sameNodes()).toBe(true);
   // The other card's pick is untouched by the Dragon's Add and reset
   await expect(page.getByRole("button", { name: "Blue Shark", exact: true })).toHaveAttribute("aria-pressed", "true");
