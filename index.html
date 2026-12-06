@@ -267,6 +267,31 @@
     box-shadow:0 5px 0 #d3c9e6;
     cursor:not-allowed;
   }
+  .confirm{
+    border:none;
+    border-radius:20px;
+    padding:0;
+    width:min(360px, calc(100vw - 32px));
+    color:var(--ink);
+    text-align:center;
+    box-shadow:0 12px 40px rgba(43,33,64,0.3);
+  }
+  .confirm-box{ padding:22px 20px 20px; }  /* the padding sits inside, so a click on the <dialog> itself is the backdrop */
+  .confirm::backdrop{ background:rgba(43,33,64,0.45); }
+  .confirm-title{ margin:0; font-size:1.25rem; font-weight:900; }
+  .confirm-text{ margin:8px 0 18px; color:var(--muted); }
+  .confirm-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .confirm-actions button{
+    flex:1 1 130px;
+    min-height:52px;
+    border-radius:999px;
+    font-size:1rem;
+    font-weight:800;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .keep-btn{ background:white; color:var(--btn-purple); border:3px solid var(--btn-purple); }
+  .clear-btn{ background:linear-gradient(90deg, var(--btn-pink), var(--btn-purple)); color:white; border:none; }
   .toast{
     position:fixed;
     top:calc(16px + env(safe-area-inset-top));
@@ -314,6 +339,17 @@
   <button id="newOrderBtn" class="new-order-btn" type="button" hidden>Start New Order</button>
   <button id="sendBtn" class="send-btn" type="button" disabled><span id="sendLabel">Send Order to Mimi</span> <span aria-hidden="true">🚀</span></button>
 </div>
+
+<dialog id="confirmNew" class="confirm" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <div class="confirm-box">
+    <p id="confirmTitle" class="confirm-title">Start a new order? <span aria-hidden="true">🧹</span></p>
+    <p id="confirmText" class="confirm-text">This clears your print list and your note.</p>
+    <div class="confirm-actions">
+      <button id="keepBtn" class="keep-btn" type="button" autofocus>No, keep it</button>
+      <button id="clearBtn" class="clear-btn" type="button">Yes, start fresh</button>
+    </div>
+  </div>
+</dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
@@ -368,6 +404,7 @@
   const noteEl = document.getElementById("note");
   const toastEl = document.getElementById("toast");
   const newOrderBtn = document.getElementById("newOrderBtn");
+  const confirmNew = document.getElementById("confirmNew");
 
   function renderGrid(){
     // Rebuilding the grid destroys the focused button; remember it so keyboard users keep their place
@@ -592,7 +629,13 @@
     if (hadFocus) newOrderBtn.focus();
   }
 
+  // Start New Order asks first: one stray tap shouldn't wipe a list a child spent a while on
+  function askNewOrder(){
+    confirmNew.showModal();
+  }
+
   function startNewOrder(){
+    confirmNew.close();
     cart = [];
     noteEl.value = "";
     renderCart();
@@ -603,7 +646,11 @@
   }
 
   sendBtn.addEventListener("click", sendOrder);
-  newOrderBtn.addEventListener("click", startNewOrder);
+  newOrderBtn.addEventListener("click", askNewOrder);
+  document.getElementById("clearBtn").addEventListener("click", startNewOrder);
+  document.getElementById("keepBtn").addEventListener("click", () => confirmNew.close());
+  // A tap on the dimmed page around the box means "never mind", like Esc
+  confirmNew.addEventListener("click", (e) => { if (e.target === confirmNew) confirmNew.close(); });
 
   renderGrid();
   renderCart();

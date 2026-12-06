@@ -70,7 +70,7 @@ behaviour. On a busy machine pass `-Workers 2` or `4` so page loads stay inside 
 Specs are in `tests/specs/`; `helpers.js` stubs `navigator.share` and `navigator.clipboard`, and sets `MIMI.phone` /
 `MIMI.email` by rewriting the served page, so every send path is testable. Set `$env:MIMI_APP_DIR` to serve another
 copy of the app (a scratch or mutated `index.html`). The manual check is still worth a look on a phone: pick a
-colour on two cards, add both, remove one, add a note, press Send, then Start New Order.
+colour on two cards, add both, remove one, add a note, press Send, then Start New Order and Yes.
 
 ## Configure
 
@@ -92,11 +92,11 @@ The check only looks at each row's first line: after a function grows or shrinks
 | Area | Where in index.html | What |
 |---|---|---|
 | style | `<style>` | Palette, catalog grid, cards, swatches, print list, send bar, toast |
-| markup | `<body>` | Header, the three numbered steps, send bar, toast element |
+| markup | `<body>` | Header, the three numbered steps, send bar, the Start New Order confirm box, toast element |
 | config | top of `<script>` | `MIMI`, `CATALOG`, `COLORS` |
 | state | `cart`, `cardColorSelection`, `justAdded`, `orderWasSent`, `lastRemoveAt`, `sendLocked` | In-memory cart, the colour picked on each card, the cards showing "Added!", whether the listed order went out, the last ✕ tap, whether Send is locked after a send |
 | render | `renderGrid`, `renderCart`, `renderSendBtn` | Rebuild the catalog and the print list from state |
-| order | `buildOrderText`, `sendOrder`, `trySendOrder`, `orderSent`, `startNewOrder` | Make the message, send it, reset |
+| order | `buildOrderText`, `sendOrder`, `trySendOrder`, `orderSent`, `askNewOrder`, `startNewOrder` | Make the message, send it, ask, reset |
 | ui | `showToast` | Toast messages (`#toast` is a polite live region) |
 | boot | last lines of `<script>` | Wire the two bar buttons, first render |
 
@@ -113,6 +113,8 @@ Read these before changing the render or send code; each came from a bug fixed i
 - After a send, Start New Order stays shown while any sent item is still listed (`orderWasSent`).
 - After a send, Send reads "Sent to Mimi! ✓" and stays disabled (`sendLocked`) until a print is added or removed
   or Start New Order; editing the note does not unlock it. A keyboard send moves focus to Start New Order.
+- Start New Order opens the `#confirmNew` modal `<dialog>` on "No, keep it". Only "Yes, start fresh" runs
+  `startNewOrder`; No, Esc or a tap on the dimmed page closes it and keeps the list and note.
 - Colours meet WCAG AA: button gradients use the `--btn-*` variables and secondary text `--muted`; the
   brighter `--pink`/`--purple`/`--blue` are for the title and accents only.
 

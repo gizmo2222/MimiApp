@@ -1,6 +1,6 @@
 // The manual check from CLAUDE.md, automated: pick a colour on two cards, add both, remove one,
 // add a note, send, then start a new order. Plus each send path once.
-const { test, openApp, addItem, cartRows, expect } = require("./helpers");
+const { test, openApp, addItem, cartRows, confirmNewOrder, expect } = require("./helpers");
 
 test("add two, remove one, note, send by clipboard, start new order", async ({ page }) => {
   await openApp(page);
@@ -21,7 +21,7 @@ test("add two, remove one, note, send by clipboard, start new order", async ({ p
   const text = (await page.evaluate(() => window.__sent.clipboard))[0];
   expect(text).toBe("Hi Mimi! Here's my 3D print order:\n\n• Shark (Blue)\n\nNote: need it by Saturday!");
 
-  await page.getByRole("button", { name: "Start New Order" }).click();
+  await confirmNewOrder(page);
   await expect(cartRows(page)).toHaveCount(0);
   await expect(page.locator("#cartEmpty")).toBeVisible();
   await expect(page.locator("#note")).toHaveValue("");

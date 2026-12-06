@@ -1,5 +1,5 @@
 // Regression tests for send-path findings (docs/overhaul-findings.md).
-const { test, openApp, addItem, expect } = require("./helpers");
+const { test, openApp, addItem, confirmNewOrder, expect } = require("./helpers");
 
 test("P2-9: a second tap on Send while the share sheet is open starts no other send", async ({ page }) => {
   // Real browsers reject a second share() with InvalidStateError while one is pending.
@@ -88,7 +88,7 @@ test("B7: adding or removing a print unlocks Send; a note does not; Start New Or
   await expect(send).toHaveAccessibleName("Send 1 print to Mimi");
   await send.click();
   expect(await page.evaluate(() => window.__sent.clipboard.length)).toBe(3);
-  await page.locator("#newOrderBtn").click();
+  await confirmNewOrder(page);
   await expect(send).toBeDisabled();
   await expect(send).toHaveAccessibleName("Send Order to Mimi");
   await addItem(page, "Robot", "Green");

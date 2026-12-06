@@ -113,8 +113,14 @@ async function tapAddItem(page, itemName, colorName) {
   await tapAdd(page, itemName);
 }
 
+/** Press Start New Order and answer "Yes, start fresh" in the confirm box (B8). */
+async function confirmNewOrder(page) {
+  await page.getByRole("button", { name: "Start New Order" }).click();
+  await page.getByRole("button", { name: "Yes, start fresh" }).click();
+}
+
 function cartRows(page) {
   return page.locator("#cart .cart-row");
 }
 
-module.exports = { test, openApp, openAppPaused, tap, tapAdd, tapAddItem, card, addItem, cartRows, expect };
+module.exports = { test, openApp, openAppPaused, tap, tapAdd, tapAddItem, card, addItem, cartRows, confirmNewOrder, expect };

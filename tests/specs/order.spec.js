@@ -1,6 +1,6 @@
 // The order area: the message text and every step of the send chain (share, sms, email, clipboard,
 // failure), plus Start New Order. Phase 3 coverage tests (docs/overhaul-state.md).
-const { test, openApp, addItem, cartRows, expect } = require("./helpers");
+const { test, openApp, addItem, cartRows, confirmNewOrder, expect } = require("./helpers");
 
 const HEAD = "Hi Mimi! Here's my 3D print order:\n\n";
 
@@ -170,7 +170,7 @@ for (const clipboard of ["fail", "none"]) {
   });
 }
 
-test("Start New Order clears list and note, hides itself and focuses the first swatch", async ({ page }) => {
+test("Start New Order (after Yes) clears list and note, hides itself and focuses the first swatch", async ({ page }) => {
   await openApp(page);
   await addItem(page, "Dragon", "Red");
   await addItem(page, "Shark", "Blue");
@@ -178,7 +178,8 @@ test("Start New Order clears list and note, hides itself and focuses the first s
   await page.locator("#sendBtn").click();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  await page.getByRole("button", { name: "Start New Order" }).click();
+  await confirmNewOrder(page);
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(cartRows(page)).toHaveCount(0);
   await expect(page.locator("#note")).toHaveValue("");
@@ -190,4 +191,47 @@ test("Start New Order clears list and note, hides itself and focuses the first s
   await page.locator("#sendBtn").click();
   const sent = await page.evaluate(() => window.__sent.clipboard);
   expect(sent[1]).toBe(HEAD + "• Robot (Green)");
+});
+
+// B8 (P2-12): Start New Order asks before it clears the list and note
+async function sentOrderWithNote(page) {
+  await openApp(page);
+  await addItem(page, "Dragon", "Red");
+  await addItem(page, "Shark", "Blue");
+  await page.locator("#note").fill("hello");
+  await page.locator("#sendBtn").click();
+  await page.getByRole("button", { name: "Start New Order" }).click();
+}
+
+test("B8: Start New Order opens a confirm box on 'No, keep it', and No keeps everything", async ({ page }) => {
+  await sentOrderWithNote(page);
+  const box = page.getByRole("dialog", { name: "Start a new order?" });
+  await expect(box).toBeVisible();
+  await expect(box).toContainText("This clears your print list and your note.");
+  await expect(page.getByRole("button", { name: "No, keep it" })).toBeFocused();
+  // Modal: the page behind can't be used while it is open
+  expect(await page.evaluate(() => document.getElementById("confirmNew").matches(":modal"))).toBe(true);
+  await expect(cartRows(page)).toHaveCount(2);
+  await page.getByRole("button", { name: "No, keep it" }).click();
+  await expect(box).toBeHidden();
+  await expect(cartRows(page)).toHaveCount(2);
+  await expect(page.locator("#note")).toHaveValue("hello");
+  await expect(page.locator("#newOrderBtn")).toBeVisible();
+  await expect(page.locator("#newOrderBtn")).toBeFocused();
+});
+
+test("B8: Esc or a tap on the dimmed page closes the box and keeps the list; a tap on its text does not", async ({ page }) => {
+  await sentOrderWithNote(page);
+  const box = page.getByRole("dialog");
+  await page.keyboard.press("Escape");
+  await expect(box).toBeHidden();
+  await expect(cartRows(page)).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Start New Order" }).click();
+  await box.locator(".confirm-text").click();
+  await expect(box).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(box).toBeHidden();
+  await expect(cartRows(page)).toHaveCount(2);
+  await expect(page.locator("#note")).toHaveValue("hello");
 });
