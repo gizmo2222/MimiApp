@@ -358,6 +358,7 @@
   const justAdded = {};          // itemId -> colorId, while that card shows "Added!"
   let orderWasSent = false;      // an order went out and the list still holds it
   let lastRemoveAt = 0;          // time of the last ✕, to ignore a double-tap's second tap
+  let sendLocked = false;        // the list went out as it is: Send waits for a change or a new order
 
   const gridEl = document.getElementById("grid");
   const cartEl = document.getElementById("cart");
@@ -423,6 +424,7 @@
       addBtn.disabled = added || !selectedColor;
       addBtn.addEventListener("click", () => {
         cart.push({ item, color: selectedColor });
+        sendLocked = false;
         justAdded[item.id] = selectedColor.id;
         renderCart();
         renderGrid();
@@ -451,14 +453,13 @@
 
   function renderCart(){
     if (cart.length === 0) orderWasSent = false;
+    if (cart.length === 0) sendLocked = false;
     // Keep offering a fresh list while the sent items are still in it, even after edits
     newOrderBtn.hidden = !orderWasSent;
-    const n = cart.length;
-    sendLabel.textContent = n ? `Send ${n} ${n === 1 ? "print" : "prints"} to ${MIMI.name}` : `Send Order to ${MIMI.name}`;
+    renderSendBtn();
     cartEl.innerHTML = "";
     if (cart.length === 0){
       cartEl.appendChild(cartEmpty);
-      sendBtn.disabled = true;
       return;
     }
     cart.forEach((entry, idx) => {
@@ -481,6 +482,7 @@
         lastRemoveAt = now;
         const hadFocus = document.activeElement === removeBtn;
         cart.splice(idx, 1);
+        sendLocked = false;
         renderCart();
         if (hadFocus){
           const buttons = cartEl.querySelectorAll(".remove-btn");
@@ -490,7 +492,14 @@
       row.appendChild(removeBtn);
       cartEl.appendChild(row);
     });
-    sendBtn.disabled = false;
+  }
+
+  // Send's label and lock: the count, or "Sent!" once this list has gone out, so a second tap can't re-send it
+  function renderSendBtn(){
+    const n = cart.length;
+    sendLabel.textContent = sendLocked ? `Sent to ${MIMI.name}! ✓`
+      : n ? `Send ${n} ${n === 1 ? "print" : "prints"} to ${MIMI.name}` : `Send Order to ${MIMI.name}`;
+    sendBtn.disabled = n === 0 || sendLocked;
   }
 
   function buildOrderText(){
@@ -576,6 +585,11 @@
     if (message) showToast(message, duration);
     orderWasSent = true;
     newOrderBtn.hidden = false;
+    // Send is about to be disabled, which would drop keyboard focus: hand it to Start New Order
+    const hadFocus = document.activeElement === sendBtn;
+    sendLocked = true;
+    renderSendBtn();
+    if (hadFocus) newOrderBtn.focus();
   }
 
   function startNewOrder(){

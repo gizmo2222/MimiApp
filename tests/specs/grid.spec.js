@@ -107,6 +107,7 @@ test("a toast stays for its own time, and a newer toast restarts the clock", asy
   await page.clock.runFor(3400);
   await expect(toast).toHaveClass(/show/);
 
+  await tapAddItem(page, "Shark", "Blue"); // a sent list locks Send (B7) until it changes
   await tap(page, "#sendBtn");
   await expect.poll(() => page.evaluate(() => window.__sent.clipboard.length)).toBe(2);
   await page.clock.runFor(200); // the first toast's 3.5 s are up, but the second one's are not

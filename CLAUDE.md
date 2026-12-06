@@ -94,8 +94,8 @@ The check only looks at each row's first line: after a function grows or shrinks
 | style | `<style>` | Palette, catalog grid, cards, swatches, print list, send bar, toast |
 | markup | `<body>` | Header, the three numbered steps, send bar, toast element |
 | config | top of `<script>` | `MIMI`, `CATALOG`, `COLORS` |
-| state | `cart`, `cardColorSelection`, `justAdded`, `orderWasSent`, `lastRemoveAt` | In-memory cart, the colour picked on each card, the cards showing "Added!", whether the listed order went out, the last ✕ tap |
-| render | `renderGrid`, `renderCart` | Rebuild the catalog and the print list from state |
+| state | `cart`, `cardColorSelection`, `justAdded`, `orderWasSent`, `lastRemoveAt`, `sendLocked` | In-memory cart, the colour picked on each card, the cards showing "Added!", whether the listed order went out, the last ✕ tap, whether Send is locked after a send |
+| render | `renderGrid`, `renderCart`, `renderSendBtn` | Rebuild the catalog and the print list from state |
 | order | `buildOrderText`, `sendOrder`, `trySendOrder`, `orderSent`, `startNewOrder` | Make the message, send it, reset |
 | ui | `showToast` | Toast messages (`#toast` is a polite live region) |
 | boot | last lines of `<script>` | Wire the two bar buttons, first render |
@@ -111,6 +111,8 @@ Read these before changing the render or send code; each came from a bug fixed i
 - `sendOrder` ignores taps while a send is in flight. Share, then `sms:`, then `mailto:`, then the clipboard;
   closing the share sheet (AbortError) changes nothing.
 - After a send, Start New Order stays shown while any sent item is still listed (`orderWasSent`).
+- After a send, Send reads "Sent to Mimi! ✓" and stays disabled (`sendLocked`) until a print is added or removed
+  or Start New Order; editing the note does not unlock it. A keyboard send moves focus to Start New Order.
 - Colours meet WCAG AA: button gradients use the `--btn-*` variables and secondary text `--muted`; the
   brighter `--pink`/`--purple`/`--blue` are for the title and accents only.
 
