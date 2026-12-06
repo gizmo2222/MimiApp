@@ -15,8 +15,8 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low.
 | B4 | Teach `$HOME\.claude\tools\Test-DocMap.ps1` to check each row's end line too (phase 9 found twelve stale end lines it passed) | summary #7, state Deferred | S | 2 | blocked 2026-12-05 (B4 notes below) |
 | B5 | P2-8: the sms:/mailto: path counts the order as sent and never tries the clipboard. Also copy the order text before opening the link? | P2-8 | S | 2 | done 2026-12-05 (B5 notes below) |
 | B6 | P6-17: show the count on Send ("Send 3 prints to Mimi") | P6-17 | S | 2 | done 2026-12-05 (B6 notes below) |
-| B7 | P2-11: Send stays enabled after a send, so a second tap re-sends. Lock Send until the list changes or Start New Order? | P2-11 | S | 2 | todo (Nick, 2026-12-05: build it; Send locks after a send until the list changes or Start New Order) |
-| B8 | P2-12: Start New Order clears the list and note without asking. Confirm first? | P2-12 | S | 2 | todo (Nick, 2026-12-05: build it; ask before clearing, in a child-friendly way) |
+| B7 | P2-11: Send stays enabled after a send, so a second tap re-sends. Lock Send until the list changes or Start New Order? | P2-11 | S | 2 | done 2026-12-06 (B7 notes below) |
+| B8 | P2-12: Start New Order clears the list and note without asking. Confirm first? | P2-12 | S | 2 | done 2026-12-06 (B8 notes below) |
 | B9 | P5-11: update the picked card in place in `renderGrid` instead of rebuilding all twelve, dropping the focus-key save and restore; rerun the full mutation set after | P5-11 | M | 1 | todo |
 | B10 | P4-1 / P6-18: build cards with `textContent` so catalog names can hold `<`, and say "Pick a color first" on the disabled Add | P4-1, P6-18, summary #9 | M | 1 | todo |
 
@@ -62,3 +62,17 @@ all 19 send mutants killed.
 Fits at 320 px (wraps to two lines next to Start New Order). For B7 and B8: the B6 test in `ui.spec.js` presses
 Send then Start New Order, so B8's confirm step must update it. Suite 53 passed on `main`; pushed.
 
+**B7, done 2026-12-06.** After a send (share, sms/email link or clipboard) Send reads "Sent to Mimi! ✓" and is
+disabled (`sendLocked`, drawn by the new `renderSendBtn`) until a print is added or removed or Start New Order.
+Editing the note does not unlock it, as Nick's wording said; unlocking on a note edit is a one-line change if he wants it.
+A keyboard send moves focus to Start New Order. Cancel and failure still leave Send enabled. 6 tests, 7 mutants, all killed.
+
+**B8, done 2026-12-06.** Start New Order opens a modal `<dialog id="confirmNew">`: "Start a new order? 🧹 This clears
+your print list and your note." Focus starts on "No, keep it"; "Yes, start fresh" runs `startNewOrder`. No, Esc or a tap on the
+dimmed page keeps everything. `helpers.js` gains `confirmNewOrder`; the screenshot script gains `9-confirm-new-order`. 9
+mutants: 8 killed, and `confirm-no-autofocus` is marked equivalent (Chromium focuses the first button anyway). Suite 61 passed.
+
+**This batch also:** B9 was not started. It is an M row and ends with a full mutation rerun, and on this machine (other
+sessions running) each mutant takes 1-4 min, so the full set of about 100 takes hours. Run it in the background and wait.
+Possible follow-up for Nick (not a row yet): `.new-order-btn` uses `--purple` text on white, about 4.4:1, just under AA. The
+new confirm box uses `--btn-purple` instead.
