@@ -17,8 +17,8 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low.
 | B6 | P6-17: show the count on Send ("Send 3 prints to Mimi") | P6-17 | S | 2 | done 2026-12-05 (B6 notes below) |
 | B7 | P2-11: Send stays enabled after a send, so a second tap re-sends. Lock Send until the list changes or Start New Order? | P2-11 | S | 2 | done 2026-12-06 (B7 notes below) |
 | B8 | P2-12: Start New Order clears the list and note without asking. Confirm first? | P2-12 | S | 2 | done 2026-12-06 (B8 notes below) |
-| B9 | P5-11: update the picked card in place in `renderGrid` instead of rebuilding all twelve, dropping the focus-key save and restore; rerun the full mutation set after | P5-11 | M | 1 | todo |
-| B10 | P4-1 / P6-18: build cards with `textContent` so catalog names can hold `<`, and say "Pick a color first" on the disabled Add | P4-1, P6-18, summary #9 | M | 1 | todo |
+| B9 | P5-11: update the picked card in place in `renderGrid` instead of rebuilding all twelve, dropping the focus-key save and restore; rerun the full mutation set after | P5-11 | M | 1 | done 2026-12-06 (B9 notes below) |
+| B10 | P4-1 / P6-18: build cards with `textContent` so catalog names can hold `<`, and say "Pick a color first" on the disabled Add | P4-1, P6-18, summary #9 | M | 1 | done 2026-12-06 (B10 notes below) |
 
 Not listed: the declined low-value findings (P2-7, P2-10, P2-14, P4-3, P4-4, P4-9, P5-9, P5-10); each has its
 reason in `docs/overhaul-findings.md` and needs no action unless circumstances change. `/research` (summary #10)
@@ -76,3 +76,19 @@ mutants: 8 killed, and `confirm-no-autofocus` is marked equivalent (Chromium foc
 sessions running) each mutant takes 1-4 min, so the full set of about 100 takes hours. Run it in the background and wait.
 Possible follow-up for Nick (not a row yet): `.new-order-btn` uses `--purple` text on white, about 4.4:1, just under AA. The
 new confirm box uses `--btn-purple` instead.
+
+**B9, done 2026-12-06.** `renderGrid` builds the twelve cards once at boot. `cardEls` (itemId -> card, swatches,
+Add) and the new `updateCard(item)` refresh only the card that changed, on a pick, an Add and the 700 ms reset.
+`focusKey`, `data-focus-key` and the CSS.escape lookup are gone: the nodes persist, so focus stays put. The one kept
+case: a focused Add that is about to be disabled hands focus to the picked swatch first. Two tests (nodes are the
+same objects after a pick, an Add and the reset; keyboard Add moves focus to the swatch); 21 grid mutants, all killed.
+
+**B10, done 2026-12-06.** Cards and print-list rows are built with `createElement` and `textContent`, and colour hexes
+go through `element.style.background`, so a catalog or colour name with `<` or `&` shows as text (P4-1 and P6-18 are
+now "fixed (backlog B10)"; CLAUDE.md Configure says so). The disabled Add reads "Pick a color first" until a colour is
+picked, and again after the reset. A security test puts markup in every config string; a test covers the three labels.
+
+**This batch also:** the full mutation run after B9 and B10 on `main` (116 mutants, 55 min at `-Workers 4`) killed 114.
+`grid-dot-colour` survived because no test checked the swatch dots' colour; a new `ui.spec.js` test now compares
+each dot with `COLORS` and kills it. `confirm-no-autofocus` stays marked equivalent. Suite 66 passed on `main`.
+No todo rows are left: B3 waits on Nick's phone check and B4 on the other session's `Test-DocMap.ps1` work.
