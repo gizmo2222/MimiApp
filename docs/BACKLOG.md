@@ -12,7 +12,7 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low.
 | B1 | Make the `grid.spec.js` "Added!" test wait on the label appearing instead of on timing (it missed the 700 ms label once on a loaded machine) | summary #8, state Deferred | S | 3 | done 2026-12-05 (B1 notes below) |
 | B2 | Add a GitHub Actions workflow that runs the Playwright suite on push and pull request | summary #5, state Deferred | S | 3 | done 2026-12-05 (B2 notes below) |
 | B3 | Manual phone check on the Pages URL: pick a colour on two cards, add both, remove one, add a note, Send, Start New Order. The real share sheet has never been tested | summary #2, state Deferred | S | 3 | needs-decision: Nick does this on a phone; no session can |
-| B4 | Teach `$HOME\.claude\tools\Test-DocMap.ps1` to check each row's end line too (phase 9 found twelve stale end lines it passed) | summary #7, state Deferred | S | 2 | todo (unblocked 2026-12-07, B4 notes below) |
+| B4 | Teach `$HOME\.claude\tools\Test-DocMap.ps1` to check each row's end line too (phase 9 found twelve stale end lines it passed) | summary #7, state Deferred | S | 2 | done 2026-12-07 (B4 notes below) |
 | B5 | P2-8: the sms:/mailto: path counts the order as sent and never tries the clipboard. Also copy the order text before opening the link? | P2-8 | S | 2 | done 2026-12-05 (B5 notes below) |
 | B6 | P6-17: show the count on Send ("Send 3 prints to Mimi") | P6-17 | S | 2 | done 2026-12-05 (B6 notes below) |
 | B7 | P2-11: Send stays enabled after a send, so a second tap re-sends. Lock Send until the list changes or Start New Order? | P2-11 | S | 2 | done 2026-12-06 (B7 notes below) |
@@ -45,6 +45,11 @@ MimiApp and letter-tracer pass, and warcardgame has four genuinely stale ends.
 Unblocked 2026-12-07: the other session's work landed as tools commit 03b048a and both files are clean, so apply the
 patch on top of it (it may need rebasing onto the new declaration check).
 
+**B4, done 2026-12-07.** Tools commit 63e2f5e (on 03b048a, in `C:\Users\User1\.claude\tools`, not pushed: that repo's `main`
+was already three commits ahead of origin). An end inside the declared block, or past it but not on a boundary, is
+drift and `-Fix` moves it to the block end; `-StartOnly` keeps the first-line check. `Test-TestDocMap.ps1` passes
+with a new case 10; case 9's wide range now ends on a boundary (3-11). MimiApp: 30 rows, 0 drifted. warcardgame's
+four stale ends will now show as drift there.
 **This batch also:** the Chromium build Playwright 1.65.2 needs (headless shell v1255) was missing from
 `F:\tools\ms-playwright`, so every test failed to launch. `npx playwright install chromium` (in `tests\`)
 fixed it. `Run-Tests.ps1` only installs browsers when `node_modules` is missing. B2 was not started (the
@@ -93,4 +98,4 @@ picked, and again after the reset. A security test puts markup in every config s
 **This batch also:** the full mutation run after B9 and B10 on `main` (116 mutants, 55 min at `-Workers 4`) killed 114.
 `grid-dot-colour` survived because no test checked the swatch dots' colour; a new `ui.spec.js` test now compares
 each dot with `COLORS` and kills it. `confirm-no-autofocus` stays marked equivalent. Suite 66 passed on `main`.
-No todo rows are left: B3 waits on Nick's phone check and B4 on the other session's `Test-DocMap.ps1` work.
+No todo rows are left: B3 waits on Nick's phone check (B4 has since been done, 2026-12-07).
