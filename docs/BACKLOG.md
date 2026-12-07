@@ -12,7 +12,7 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low.
 | B1 | Make the `grid.spec.js` "Added!" test wait on the label appearing instead of on timing (it missed the 700 ms label once on a loaded machine) | summary #8, state Deferred | S | 3 | done 2026-12-05 (B1 notes below) |
 | B2 | Add a GitHub Actions workflow that runs the Playwright suite on push and pull request | summary #5, state Deferred | S | 3 | done 2026-12-05 (B2 notes below) |
 | B3 | Manual phone check on the Pages URL: pick a colour on two cards, add both, remove one, add a note, Send, Start New Order. The real share sheet has never been tested | summary #2, state Deferred | S | 3 | needs-decision: Nick does this on a phone; no session can |
-| B4 | Teach `$HOME\.claude\tools\Test-DocMap.ps1` to check each row's end line too (phase 9 found twelve stale end lines it passed) | summary #7, state Deferred | S | 2 | blocked 2026-12-05 (B4 notes below) |
+| B4 | Teach `$HOME\.claude\tools\Test-DocMap.ps1` to check each row's end line too (phase 9 found twelve stale end lines it passed) | summary #7, state Deferred | S | 2 | todo (unblocked 2026-12-07, B4 notes below) |
 | B5 | P2-8: the sms:/mailto: path counts the order as sent and never tries the clipboard. Also copy the order text before opening the link? | P2-8 | S | 2 | done 2026-12-05 (B5 notes below) |
 | B6 | P6-17: show the count on Send ("Send 3 prints to Mimi") | P6-17 | S | 2 | done 2026-12-05 (B6 notes below) |
 | B7 | P2-11: Send stays enabled after a send, so a second tap re-sends. Lock Send until the list changes or Start New Order? | P2-11 | S | 2 | done 2026-12-06 (B7 notes below) |
@@ -42,6 +42,8 @@ found them. The finished change (an end inside the block is drift; an end past i
 `local_65351ebc-89f9-4e89-9e88-18d217cbc5d7` (`B4-handover.md`, `B4-Test-DocMap-end-check.patch`). Apply it once
 that work is committed. That session's case 9 needs one fixture changed, as the note says. Read-only survey:
 MimiApp and letter-tracer pass, and warcardgame has four genuinely stale ends.
+Unblocked 2026-12-07: the other session's work landed as tools commit 03b048a and both files are clean, so apply the
+patch on top of it (it may need rebasing onto the new declaration check).
 
 **This batch also:** the Chromium build Playwright 1.65.2 needs (headless shell v1255) was missing from
 `F:\tools\ms-playwright`, so every test failed to launch. `npx playwright install chromium` (in `tests\`)
